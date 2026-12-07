@@ -398,9 +398,12 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Season: 'Season',
-  Variant: 'Variant',
   Sprite: 'Sprite',
+  Variant: 'Variant',
   SpriteVariant: 'SpriteVariant',
+  SeasonSprite: 'SeasonSprite',
+  SeasonVariant: 'SeasonVariant',
+  SeasonSpriteVariant: 'SeasonSpriteVariant',
   UserCollection: 'UserCollection'
 } as const
 
@@ -417,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "season" | "variant" | "sprite" | "spriteVariant" | "userCollection"
+    modelProps: "season" | "sprite" | "variant" | "spriteVariant" | "seasonSprite" | "seasonVariant" | "seasonSpriteVariant" | "userCollection"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -495,80 +498,6 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    Variant: {
-      payload: Prisma.$VariantPayload<ExtArgs>
-      fields: Prisma.VariantFieldRefs
-      operations: {
-        findUnique: {
-          args: Prisma.VariantFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload> | null
-        }
-        findUniqueOrThrow: {
-          args: Prisma.VariantFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
-        }
-        findFirst: {
-          args: Prisma.VariantFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload> | null
-        }
-        findFirstOrThrow: {
-          args: Prisma.VariantFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
-        }
-        findMany: {
-          args: Prisma.VariantFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>[]
-        }
-        create: {
-          args: Prisma.VariantCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
-        }
-        createMany: {
-          args: Prisma.VariantCreateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        createManyAndReturn: {
-          args: Prisma.VariantCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>[]
-        }
-        delete: {
-          args: Prisma.VariantDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
-        }
-        update: {
-          args: Prisma.VariantUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
-        }
-        deleteMany: {
-          args: Prisma.VariantDeleteManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateMany: {
-          args: Prisma.VariantUpdateManyArgs<ExtArgs>
-          result: BatchPayload
-        }
-        updateManyAndReturn: {
-          args: Prisma.VariantUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>[]
-        }
-        upsert: {
-          args: Prisma.VariantUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
-        }
-        aggregate: {
-          args: Prisma.VariantAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateVariant>
-        }
-        groupBy: {
-          args: Prisma.VariantGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.VariantGroupByOutputType>[]
-        }
-        count: {
-          args: Prisma.VariantCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.VariantCountAggregateOutputType> | number
-        }
-      }
-    }
     Sprite: {
       payload: Prisma.$SpritePayload<ExtArgs>
       fields: Prisma.SpriteFieldRefs
@@ -643,6 +572,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Variant: {
+      payload: Prisma.$VariantPayload<ExtArgs>
+      fields: Prisma.VariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
+        }
+        findFirst: {
+          args: Prisma.VariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
+        }
+        findMany: {
+          args: Prisma.VariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>[]
+        }
+        create: {
+          args: Prisma.VariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
+        }
+        createMany: {
+          args: Prisma.VariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>[]
+        }
+        delete: {
+          args: Prisma.VariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
+        }
+        update: {
+          args: Prisma.VariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.VariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>[]
+        }
+        upsert: {
+          args: Prisma.VariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VariantPayload>
+        }
+        aggregate: {
+          args: Prisma.VariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVariant>
+        }
+        groupBy: {
+          args: Prisma.VariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VariantCountAggregateOutputType> | number
+        }
+      }
+    }
     SpriteVariant: {
       payload: Prisma.$SpriteVariantPayload<ExtArgs>
       fields: Prisma.SpriteVariantFieldRefs
@@ -714,6 +717,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SpriteVariantCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SpriteVariantCountAggregateOutputType> | number
+        }
+      }
+    }
+    SeasonSprite: {
+      payload: Prisma.$SeasonSpritePayload<ExtArgs>
+      fields: Prisma.SeasonSpriteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SeasonSpriteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SeasonSpriteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>
+        }
+        findFirst: {
+          args: Prisma.SeasonSpriteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SeasonSpriteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>
+        }
+        findMany: {
+          args: Prisma.SeasonSpriteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>[]
+        }
+        create: {
+          args: Prisma.SeasonSpriteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>
+        }
+        createMany: {
+          args: Prisma.SeasonSpriteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SeasonSpriteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>[]
+        }
+        delete: {
+          args: Prisma.SeasonSpriteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>
+        }
+        update: {
+          args: Prisma.SeasonSpriteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>
+        }
+        deleteMany: {
+          args: Prisma.SeasonSpriteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SeasonSpriteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SeasonSpriteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>[]
+        }
+        upsert: {
+          args: Prisma.SeasonSpriteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpritePayload>
+        }
+        aggregate: {
+          args: Prisma.SeasonSpriteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSeasonSprite>
+        }
+        groupBy: {
+          args: Prisma.SeasonSpriteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeasonSpriteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SeasonSpriteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeasonSpriteCountAggregateOutputType> | number
+        }
+      }
+    }
+    SeasonVariant: {
+      payload: Prisma.$SeasonVariantPayload<ExtArgs>
+      fields: Prisma.SeasonVariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SeasonVariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SeasonVariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>
+        }
+        findFirst: {
+          args: Prisma.SeasonVariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SeasonVariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>
+        }
+        findMany: {
+          args: Prisma.SeasonVariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>[]
+        }
+        create: {
+          args: Prisma.SeasonVariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>
+        }
+        createMany: {
+          args: Prisma.SeasonVariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SeasonVariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>[]
+        }
+        delete: {
+          args: Prisma.SeasonVariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>
+        }
+        update: {
+          args: Prisma.SeasonVariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.SeasonVariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SeasonVariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SeasonVariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>[]
+        }
+        upsert: {
+          args: Prisma.SeasonVariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonVariantPayload>
+        }
+        aggregate: {
+          args: Prisma.SeasonVariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSeasonVariant>
+        }
+        groupBy: {
+          args: Prisma.SeasonVariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeasonVariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SeasonVariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeasonVariantCountAggregateOutputType> | number
+        }
+      }
+    }
+    SeasonSpriteVariant: {
+      payload: Prisma.$SeasonSpriteVariantPayload<ExtArgs>
+      fields: Prisma.SeasonSpriteVariantFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SeasonSpriteVariantFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SeasonSpriteVariantFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>
+        }
+        findFirst: {
+          args: Prisma.SeasonSpriteVariantFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SeasonSpriteVariantFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>
+        }
+        findMany: {
+          args: Prisma.SeasonSpriteVariantFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>[]
+        }
+        create: {
+          args: Prisma.SeasonSpriteVariantCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>
+        }
+        createMany: {
+          args: Prisma.SeasonSpriteVariantCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SeasonSpriteVariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>[]
+        }
+        delete: {
+          args: Prisma.SeasonSpriteVariantDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>
+        }
+        update: {
+          args: Prisma.SeasonSpriteVariantUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>
+        }
+        deleteMany: {
+          args: Prisma.SeasonSpriteVariantDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SeasonSpriteVariantUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SeasonSpriteVariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>[]
+        }
+        upsert: {
+          args: Prisma.SeasonSpriteVariantUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeasonSpriteVariantPayload>
+        }
+        aggregate: {
+          args: Prisma.SeasonSpriteVariantAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSeasonSpriteVariant>
+        }
+        groupBy: {
+          args: Prisma.SeasonSpriteVariantGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeasonSpriteVariantGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SeasonSpriteVariantCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeasonSpriteVariantCountAggregateOutputType> | number
         }
       }
     }
@@ -841,40 +1066,61 @@ export const SeasonScalarFieldEnum = {
 export type SeasonScalarFieldEnum = (typeof SeasonScalarFieldEnum)[keyof typeof SeasonScalarFieldEnum]
 
 
-export const VariantScalarFieldEnum = {
-  id: 'id',
-  seasonId: 'seasonId',
-  name: 'name',
-  effect: 'effect',
-  order: 'order'
-} as const
-
-export type VariantScalarFieldEnum = (typeof VariantScalarFieldEnum)[keyof typeof VariantScalarFieldEnum]
-
-
 export const SpriteScalarFieldEnum = {
   id: 'id',
-  seasonId: 'seasonId',
   name: 'name',
   description: 'description',
-  order: 'order',
   imageUrl: 'imageUrl'
 } as const
 
 export type SpriteScalarFieldEnum = (typeof SpriteScalarFieldEnum)[keyof typeof SpriteScalarFieldEnum]
 
 
+export const VariantScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  effect: 'effect'
+} as const
+
+export type VariantScalarFieldEnum = (typeof VariantScalarFieldEnum)[keyof typeof VariantScalarFieldEnum]
+
+
 export const SpriteVariantScalarFieldEnum = {
   id: 'id',
-  seasonId: 'seasonId',
   variantId: 'variantId',
   spriteId: 'spriteId',
   imageUrl: 'imageUrl',
-  imageStorageId: 'imageStorageId',
-  isReleased: 'isReleased'
+  imageStorageId: 'imageStorageId'
 } as const
 
 export type SpriteVariantScalarFieldEnum = (typeof SpriteVariantScalarFieldEnum)[keyof typeof SpriteVariantScalarFieldEnum]
+
+
+export const SeasonSpriteScalarFieldEnum = {
+  seasonId: 'seasonId',
+  spriteId: 'spriteId',
+  order: 'order'
+} as const
+
+export type SeasonSpriteScalarFieldEnum = (typeof SeasonSpriteScalarFieldEnum)[keyof typeof SeasonSpriteScalarFieldEnum]
+
+
+export const SeasonVariantScalarFieldEnum = {
+  seasonId: 'seasonId',
+  variantId: 'variantId',
+  order: 'order'
+} as const
+
+export type SeasonVariantScalarFieldEnum = (typeof SeasonVariantScalarFieldEnum)[keyof typeof SeasonVariantScalarFieldEnum]
+
+
+export const SeasonSpriteVariantScalarFieldEnum = {
+  seasonId: 'seasonId',
+  spriteVariantId: 'spriteVariantId',
+  isReleased: 'isReleased'
+} as const
+
+export type SeasonSpriteVariantScalarFieldEnum = (typeof SeasonSpriteVariantScalarFieldEnum)[keyof typeof SeasonSpriteVariantScalarFieldEnum]
 
 
 export const UserCollectionScalarFieldEnum = {
@@ -1132,9 +1378,12 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   season?: Prisma.SeasonOmit
-  variant?: Prisma.VariantOmit
   sprite?: Prisma.SpriteOmit
+  variant?: Prisma.VariantOmit
   spriteVariant?: Prisma.SpriteVariantOmit
+  seasonSprite?: Prisma.SeasonSpriteOmit
+  seasonVariant?: Prisma.SeasonVariantOmit
+  seasonSpriteVariant?: Prisma.SeasonSpriteVariantOmit
   userCollection?: Prisma.UserCollectionOmit
 }
 

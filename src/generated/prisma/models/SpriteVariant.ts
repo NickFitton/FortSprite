@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model SpriteVariant
- * 
+ * A collectable sprite variant. User collection progress is recorded against
+ * it, so progress carries over to every season the sprite variant appears in.
  */
 export type SpriteVariantModel = runtime.Types.Result.DefaultSelection<Prisma.$SpriteVariantPayload>
 
@@ -28,92 +29,76 @@ export type AggregateSpriteVariant = {
 
 export type SpriteVariantAvgAggregateOutputType = {
   id: number | null
-  seasonId: number | null
   variantId: number | null
   spriteId: number | null
 }
 
 export type SpriteVariantSumAggregateOutputType = {
   id: number | null
-  seasonId: number | null
   variantId: number | null
   spriteId: number | null
 }
 
 export type SpriteVariantMinAggregateOutputType = {
   id: number | null
-  seasonId: number | null
   variantId: number | null
   spriteId: number | null
   imageUrl: string | null
   imageStorageId: string | null
-  isReleased: boolean | null
 }
 
 export type SpriteVariantMaxAggregateOutputType = {
   id: number | null
-  seasonId: number | null
   variantId: number | null
   spriteId: number | null
   imageUrl: string | null
   imageStorageId: string | null
-  isReleased: boolean | null
 }
 
 export type SpriteVariantCountAggregateOutputType = {
   id: number
-  seasonId: number
   variantId: number
   spriteId: number
   imageUrl: number
   imageStorageId: number
-  isReleased: number
   _all: number
 }
 
 
 export type SpriteVariantAvgAggregateInputType = {
   id?: true
-  seasonId?: true
   variantId?: true
   spriteId?: true
 }
 
 export type SpriteVariantSumAggregateInputType = {
   id?: true
-  seasonId?: true
   variantId?: true
   spriteId?: true
 }
 
 export type SpriteVariantMinAggregateInputType = {
   id?: true
-  seasonId?: true
   variantId?: true
   spriteId?: true
   imageUrl?: true
   imageStorageId?: true
-  isReleased?: true
 }
 
 export type SpriteVariantMaxAggregateInputType = {
   id?: true
-  seasonId?: true
   variantId?: true
   spriteId?: true
   imageUrl?: true
   imageStorageId?: true
-  isReleased?: true
 }
 
 export type SpriteVariantCountAggregateInputType = {
   id?: true
-  seasonId?: true
   variantId?: true
   spriteId?: true
   imageUrl?: true
   imageStorageId?: true
-  isReleased?: true
   _all?: true
 }
 
@@ -205,12 +190,10 @@ export type SpriteVariantGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type SpriteVariantGroupByOutputType = {
   id: number
-  seasonId: number
   variantId: number
   spriteId: number
   imageUrl: string | null
   imageStorageId: string | null
-  isReleased: boolean
   _count: SpriteVariantCountAggregateOutputType | null
   _avg: SpriteVariantAvgAggregateOutputType | null
   _sum: SpriteVariantSumAggregateOutputType | null
@@ -238,57 +221,50 @@ export type SpriteVariantWhereInput = {
   OR?: Prisma.SpriteVariantWhereInput[]
   NOT?: Prisma.SpriteVariantWhereInput | Prisma.SpriteVariantWhereInput[]
   id?: Prisma.IntFilter<"SpriteVariant"> | number
-  seasonId?: Prisma.IntFilter<"SpriteVariant"> | number
   variantId?: Prisma.IntFilter<"SpriteVariant"> | number
   spriteId?: Prisma.IntFilter<"SpriteVariant"> | number
   imageUrl?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
   imageStorageId?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
-  isReleased?: Prisma.BoolFilter<"SpriteVariant"> | boolean
-  season?: Prisma.XOR<Prisma.SeasonScalarRelationFilter, Prisma.SeasonWhereInput>
   variant?: Prisma.XOR<Prisma.VariantScalarRelationFilter, Prisma.VariantWhereInput>
   sprite?: Prisma.XOR<Prisma.SpriteScalarRelationFilter, Prisma.SpriteWhereInput>
+  seasons?: Prisma.SeasonSpriteVariantListRelationFilter
   userCollections?: Prisma.UserCollectionListRelationFilter
 }
 
 export type SpriteVariantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  seasonId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
   spriteId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   imageStorageId?: Prisma.SortOrderInput | Prisma.SortOrder
-  isReleased?: Prisma.SortOrder
-  season?: Prisma.SeasonOrderByWithRelationInput
   variant?: Prisma.VariantOrderByWithRelationInput
   sprite?: Prisma.SpriteOrderByWithRelationInput
+  seasons?: Prisma.SeasonSpriteVariantOrderByRelationAggregateInput
   userCollections?: Prisma.UserCollectionOrderByRelationAggregateInput
 }
 
 export type SpriteVariantWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  spriteId_variantId?: Prisma.SpriteVariantSpriteIdVariantIdCompoundUniqueInput
   AND?: Prisma.SpriteVariantWhereInput | Prisma.SpriteVariantWhereInput[]
   OR?: Prisma.SpriteVariantWhereInput[]
   NOT?: Prisma.SpriteVariantWhereInput | Prisma.SpriteVariantWhereInput[]
-  seasonId?: Prisma.IntFilter<"SpriteVariant"> | number
   variantId?: Prisma.IntFilter<"SpriteVariant"> | number
   spriteId?: Prisma.IntFilter<"SpriteVariant"> | number
   imageUrl?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
   imageStorageId?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
-  isReleased?: Prisma.BoolFilter<"SpriteVariant"> | boolean
-  season?: Prisma.XOR<Prisma.SeasonScalarRelationFilter, Prisma.SeasonWhereInput>
   variant?: Prisma.XOR<Prisma.VariantScalarRelationFilter, Prisma.VariantWhereInput>
   sprite?: Prisma.XOR<Prisma.SpriteScalarRelationFilter, Prisma.SpriteWhereInput>
+  seasons?: Prisma.SeasonSpriteVariantListRelationFilter
   userCollections?: Prisma.UserCollectionListRelationFilter
-}, "id">
+}, "id" | "spriteId_variantId">
 
 export type SpriteVariantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  seasonId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
   spriteId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   imageStorageId?: Prisma.SortOrderInput | Prisma.SortOrder
-  isReleased?: Prisma.SortOrder
   _count?: Prisma.SpriteVariantCountOrderByAggregateInput
   _avg?: Prisma.SpriteVariantAvgOrderByAggregateInput
   _max?: Prisma.SpriteVariantMaxOrderByAggregateInput
@@ -301,80 +277,69 @@ export type SpriteVariantScalarWhereWithAggregatesInput = {
   OR?: Prisma.SpriteVariantScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SpriteVariantScalarWhereWithAggregatesInput | Prisma.SpriteVariantScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"SpriteVariant"> | number
-  seasonId?: Prisma.IntWithAggregatesFilter<"SpriteVariant"> | number
   variantId?: Prisma.IntWithAggregatesFilter<"SpriteVariant"> | number
   spriteId?: Prisma.IntWithAggregatesFilter<"SpriteVariant"> | number
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"SpriteVariant"> | string | null
   imageStorageId?: Prisma.StringNullableWithAggregatesFilter<"SpriteVariant"> | string | null
-  isReleased?: Prisma.BoolWithAggregatesFilter<"SpriteVariant"> | boolean
 }
 
 export type SpriteVariantCreateInput = {
   imageUrl?: string | null
   imageStorageId?: string | null
-  isReleased: boolean
-  season: Prisma.SeasonCreateNestedOneWithoutSpriteVariantsInput
   variant: Prisma.VariantCreateNestedOneWithoutSpriteVariantsInput
   sprite: Prisma.SpriteCreateNestedOneWithoutSpriteVariantsInput
+  seasons?: Prisma.SeasonSpriteVariantCreateNestedManyWithoutSpriteVariantInput
   userCollections?: Prisma.UserCollectionCreateNestedManyWithoutSpriteVariantInput
 }
 
 export type SpriteVariantUncheckedCreateInput = {
   id?: number
-  seasonId: number
   variantId: number
   spriteId: number
   imageUrl?: string | null
   imageStorageId?: string | null
-  isReleased: boolean
+  seasons?: Prisma.SeasonSpriteVariantUncheckedCreateNestedManyWithoutSpriteVariantInput
   userCollections?: Prisma.UserCollectionUncheckedCreateNestedManyWithoutSpriteVariantInput
 }
 
 export type SpriteVariantUpdateInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  season?: Prisma.SeasonUpdateOneRequiredWithoutSpriteVariantsNestedInput
   variant?: Prisma.VariantUpdateOneRequiredWithoutSpriteVariantsNestedInput
   sprite?: Prisma.SpriteUpdateOneRequiredWithoutSpriteVariantsNestedInput
+  seasons?: Prisma.SeasonSpriteVariantUpdateManyWithoutSpriteVariantNestedInput
   userCollections?: Prisma.UserCollectionUpdateManyWithoutSpriteVariantNestedInput
 }
 
 export type SpriteVariantUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  seasonId?: Prisma.IntFieldUpdateOperationsInput | number
   variantId?: Prisma.IntFieldUpdateOperationsInput | number
   spriteId?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seasons?: Prisma.SeasonSpriteVariantUncheckedUpdateManyWithoutSpriteVariantNestedInput
   userCollections?: Prisma.UserCollectionUncheckedUpdateManyWithoutSpriteVariantNestedInput
 }
 
 export type SpriteVariantCreateManyInput = {
   id?: number
-  seasonId: number
   variantId: number
   spriteId: number
   imageUrl?: string | null
   imageStorageId?: string | null
-  isReleased: boolean
 }
 
 export type SpriteVariantUpdateManyMutationInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SpriteVariantUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  seasonId?: Prisma.IntFieldUpdateOperationsInput | number
   variantId?: Prisma.IntFieldUpdateOperationsInput | number
   spriteId?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SpriteVariantListRelationFilter = {
@@ -387,46 +352,43 @@ export type SpriteVariantOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type SpriteVariantSpriteIdVariantIdCompoundUniqueInput = {
+  spriteId: number
+  variantId: number
+}
+
 export type SpriteVariantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  seasonId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
   spriteId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   imageStorageId?: Prisma.SortOrder
-  isReleased?: Prisma.SortOrder
 }
 
 export type SpriteVariantAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  seasonId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
   spriteId?: Prisma.SortOrder
 }
 
 export type SpriteVariantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  seasonId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
   spriteId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   imageStorageId?: Prisma.SortOrder
-  isReleased?: Prisma.SortOrder
 }
 
 export type SpriteVariantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  seasonId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
   spriteId?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   imageStorageId?: Prisma.SortOrder
-  isReleased?: Prisma.SortOrder
 }
 
 export type SpriteVariantSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  seasonId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
   spriteId?: Prisma.SortOrder
 }
@@ -436,45 +398,45 @@ export type SpriteVariantScalarRelationFilter = {
   isNot?: Prisma.SpriteVariantWhereInput
 }
 
-export type SpriteVariantCreateNestedManyWithoutSeasonInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput> | Prisma.SpriteVariantCreateWithoutSeasonInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput | Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput[]
-  createMany?: Prisma.SpriteVariantCreateManySeasonInputEnvelope
+export type SpriteVariantCreateNestedManyWithoutSpriteInput = {
+  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
+  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
+  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
   connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
 }
 
-export type SpriteVariantUncheckedCreateNestedManyWithoutSeasonInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput> | Prisma.SpriteVariantCreateWithoutSeasonInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput | Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput[]
-  createMany?: Prisma.SpriteVariantCreateManySeasonInputEnvelope
+export type SpriteVariantUncheckedCreateNestedManyWithoutSpriteInput = {
+  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
+  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
+  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
   connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
 }
 
-export type SpriteVariantUpdateManyWithoutSeasonNestedInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput> | Prisma.SpriteVariantCreateWithoutSeasonInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput | Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput[]
-  upsert?: Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSeasonInput | Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSeasonInput[]
-  createMany?: Prisma.SpriteVariantCreateManySeasonInputEnvelope
+export type SpriteVariantUpdateManyWithoutSpriteNestedInput = {
+  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
+  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
+  upsert?: Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput[]
+  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
   set?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
   disconnect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
   delete?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
   connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  update?: Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSeasonInput | Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSeasonInput[]
-  updateMany?: Prisma.SpriteVariantUpdateManyWithWhereWithoutSeasonInput | Prisma.SpriteVariantUpdateManyWithWhereWithoutSeasonInput[]
+  update?: Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput[]
+  updateMany?: Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput | Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput[]
   deleteMany?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
 }
 
-export type SpriteVariantUncheckedUpdateManyWithoutSeasonNestedInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput> | Prisma.SpriteVariantCreateWithoutSeasonInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput | Prisma.SpriteVariantCreateOrConnectWithoutSeasonInput[]
-  upsert?: Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSeasonInput | Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSeasonInput[]
-  createMany?: Prisma.SpriteVariantCreateManySeasonInputEnvelope
+export type SpriteVariantUncheckedUpdateManyWithoutSpriteNestedInput = {
+  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
+  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
+  upsert?: Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput[]
+  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
   set?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
   disconnect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
   delete?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
   connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  update?: Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSeasonInput | Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSeasonInput[]
-  updateMany?: Prisma.SpriteVariantUpdateManyWithWhereWithoutSeasonInput | Prisma.SpriteVariantUpdateManyWithWhereWithoutSeasonInput[]
+  update?: Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput[]
+  updateMany?: Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput | Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput[]
   deleteMany?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
 }
 
@@ -520,46 +482,18 @@ export type SpriteVariantUncheckedUpdateManyWithoutVariantNestedInput = {
   deleteMany?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
 }
 
-export type SpriteVariantCreateNestedManyWithoutSpriteInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
-  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
-  connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
+export type SpriteVariantCreateNestedOneWithoutSeasonsInput = {
+  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonsInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonsInput>
+  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSeasonsInput
+  connect?: Prisma.SpriteVariantWhereUniqueInput
 }
 
-export type SpriteVariantUncheckedCreateNestedManyWithoutSpriteInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
-  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
-  connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-}
-
-export type SpriteVariantUpdateManyWithoutSpriteNestedInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
-  upsert?: Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput[]
-  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
-  set?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  disconnect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  delete?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  update?: Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput[]
-  updateMany?: Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput | Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput[]
-  deleteMany?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
-}
-
-export type SpriteVariantUncheckedUpdateManyWithoutSpriteNestedInput = {
-  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSpriteInput, Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput> | Prisma.SpriteVariantCreateWithoutSpriteInput[] | Prisma.SpriteVariantUncheckedCreateWithoutSpriteInput[]
-  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput | Prisma.SpriteVariantCreateOrConnectWithoutSpriteInput[]
-  upsert?: Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpsertWithWhereUniqueWithoutSpriteInput[]
-  createMany?: Prisma.SpriteVariantCreateManySpriteInputEnvelope
-  set?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  disconnect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  delete?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  connect?: Prisma.SpriteVariantWhereUniqueInput | Prisma.SpriteVariantWhereUniqueInput[]
-  update?: Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput | Prisma.SpriteVariantUpdateWithWhereUniqueWithoutSpriteInput[]
-  updateMany?: Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput | Prisma.SpriteVariantUpdateManyWithWhereWithoutSpriteInput[]
-  deleteMany?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
+export type SpriteVariantUpdateOneRequiredWithoutSeasonsNestedInput = {
+  create?: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonsInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonsInput>
+  connectOrCreate?: Prisma.SpriteVariantCreateOrConnectWithoutSeasonsInput
+  upsert?: Prisma.SpriteVariantUpsertWithoutSeasonsInput
+  connect?: Prisma.SpriteVariantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SpriteVariantUpdateToOneWithWhereWithoutSeasonsInput, Prisma.SpriteVariantUpdateWithoutSeasonsInput>, Prisma.SpriteVariantUncheckedUpdateWithoutSeasonsInput>
 }
 
 export type SpriteVariantCreateNestedOneWithoutUserCollectionsInput = {
@@ -576,125 +510,20 @@ export type SpriteVariantUpdateOneRequiredWithoutUserCollectionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SpriteVariantUpdateToOneWithWhereWithoutUserCollectionsInput, Prisma.SpriteVariantUpdateWithoutUserCollectionsInput>, Prisma.SpriteVariantUncheckedUpdateWithoutUserCollectionsInput>
 }
 
-export type SpriteVariantCreateWithoutSeasonInput = {
-  imageUrl?: string | null
-  imageStorageId?: string | null
-  isReleased: boolean
-  variant: Prisma.VariantCreateNestedOneWithoutSpriteVariantsInput
-  sprite: Prisma.SpriteCreateNestedOneWithoutSpriteVariantsInput
-  userCollections?: Prisma.UserCollectionCreateNestedManyWithoutSpriteVariantInput
-}
-
-export type SpriteVariantUncheckedCreateWithoutSeasonInput = {
-  id?: number
-  variantId: number
-  spriteId: number
-  imageUrl?: string | null
-  imageStorageId?: string | null
-  isReleased: boolean
-  userCollections?: Prisma.UserCollectionUncheckedCreateNestedManyWithoutSpriteVariantInput
-}
-
-export type SpriteVariantCreateOrConnectWithoutSeasonInput = {
-  where: Prisma.SpriteVariantWhereUniqueInput
-  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput>
-}
-
-export type SpriteVariantCreateManySeasonInputEnvelope = {
-  data: Prisma.SpriteVariantCreateManySeasonInput | Prisma.SpriteVariantCreateManySeasonInput[]
-  skipDuplicates?: boolean
-}
-
-export type SpriteVariantUpsertWithWhereUniqueWithoutSeasonInput = {
-  where: Prisma.SpriteVariantWhereUniqueInput
-  update: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutSeasonInput, Prisma.SpriteVariantUncheckedUpdateWithoutSeasonInput>
-  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonInput>
-}
-
-export type SpriteVariantUpdateWithWhereUniqueWithoutSeasonInput = {
-  where: Prisma.SpriteVariantWhereUniqueInput
-  data: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutSeasonInput, Prisma.SpriteVariantUncheckedUpdateWithoutSeasonInput>
-}
-
-export type SpriteVariantUpdateManyWithWhereWithoutSeasonInput = {
-  where: Prisma.SpriteVariantScalarWhereInput
-  data: Prisma.XOR<Prisma.SpriteVariantUpdateManyMutationInput, Prisma.SpriteVariantUncheckedUpdateManyWithoutSeasonInput>
-}
-
-export type SpriteVariantScalarWhereInput = {
-  AND?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
-  OR?: Prisma.SpriteVariantScalarWhereInput[]
-  NOT?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
-  id?: Prisma.IntFilter<"SpriteVariant"> | number
-  seasonId?: Prisma.IntFilter<"SpriteVariant"> | number
-  variantId?: Prisma.IntFilter<"SpriteVariant"> | number
-  spriteId?: Prisma.IntFilter<"SpriteVariant"> | number
-  imageUrl?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
-  imageStorageId?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
-  isReleased?: Prisma.BoolFilter<"SpriteVariant"> | boolean
-}
-
-export type SpriteVariantCreateWithoutVariantInput = {
-  imageUrl?: string | null
-  imageStorageId?: string | null
-  isReleased: boolean
-  season: Prisma.SeasonCreateNestedOneWithoutSpriteVariantsInput
-  sprite: Prisma.SpriteCreateNestedOneWithoutSpriteVariantsInput
-  userCollections?: Prisma.UserCollectionCreateNestedManyWithoutSpriteVariantInput
-}
-
-export type SpriteVariantUncheckedCreateWithoutVariantInput = {
-  id?: number
-  seasonId: number
-  spriteId: number
-  imageUrl?: string | null
-  imageStorageId?: string | null
-  isReleased: boolean
-  userCollections?: Prisma.UserCollectionUncheckedCreateNestedManyWithoutSpriteVariantInput
-}
-
-export type SpriteVariantCreateOrConnectWithoutVariantInput = {
-  where: Prisma.SpriteVariantWhereUniqueInput
-  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutVariantInput, Prisma.SpriteVariantUncheckedCreateWithoutVariantInput>
-}
-
-export type SpriteVariantCreateManyVariantInputEnvelope = {
-  data: Prisma.SpriteVariantCreateManyVariantInput | Prisma.SpriteVariantCreateManyVariantInput[]
-  skipDuplicates?: boolean
-}
-
-export type SpriteVariantUpsertWithWhereUniqueWithoutVariantInput = {
-  where: Prisma.SpriteVariantWhereUniqueInput
-  update: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutVariantInput, Prisma.SpriteVariantUncheckedUpdateWithoutVariantInput>
-  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutVariantInput, Prisma.SpriteVariantUncheckedCreateWithoutVariantInput>
-}
-
-export type SpriteVariantUpdateWithWhereUniqueWithoutVariantInput = {
-  where: Prisma.SpriteVariantWhereUniqueInput
-  data: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutVariantInput, Prisma.SpriteVariantUncheckedUpdateWithoutVariantInput>
-}
-
-export type SpriteVariantUpdateManyWithWhereWithoutVariantInput = {
-  where: Prisma.SpriteVariantScalarWhereInput
-  data: Prisma.XOR<Prisma.SpriteVariantUpdateManyMutationInput, Prisma.SpriteVariantUncheckedUpdateManyWithoutVariantInput>
-}
-
 export type SpriteVariantCreateWithoutSpriteInput = {
   imageUrl?: string | null
   imageStorageId?: string | null
-  isReleased: boolean
-  season: Prisma.SeasonCreateNestedOneWithoutSpriteVariantsInput
   variant: Prisma.VariantCreateNestedOneWithoutSpriteVariantsInput
+  seasons?: Prisma.SeasonSpriteVariantCreateNestedManyWithoutSpriteVariantInput
   userCollections?: Prisma.UserCollectionCreateNestedManyWithoutSpriteVariantInput
 }
 
 export type SpriteVariantUncheckedCreateWithoutSpriteInput = {
   id?: number
-  seasonId: number
   variantId: number
   imageUrl?: string | null
   imageStorageId?: string | null
-  isReleased: boolean
+  seasons?: Prisma.SeasonSpriteVariantUncheckedCreateNestedManyWithoutSpriteVariantInput
   userCollections?: Prisma.UserCollectionUncheckedCreateNestedManyWithoutSpriteVariantInput
 }
 
@@ -724,23 +553,125 @@ export type SpriteVariantUpdateManyWithWhereWithoutSpriteInput = {
   data: Prisma.XOR<Prisma.SpriteVariantUpdateManyMutationInput, Prisma.SpriteVariantUncheckedUpdateManyWithoutSpriteInput>
 }
 
-export type SpriteVariantCreateWithoutUserCollectionsInput = {
-  imageUrl?: string | null
-  imageStorageId?: string | null
-  isReleased: boolean
-  season: Prisma.SeasonCreateNestedOneWithoutSpriteVariantsInput
-  variant: Prisma.VariantCreateNestedOneWithoutSpriteVariantsInput
-  sprite: Prisma.SpriteCreateNestedOneWithoutSpriteVariantsInput
+export type SpriteVariantScalarWhereInput = {
+  AND?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
+  OR?: Prisma.SpriteVariantScalarWhereInput[]
+  NOT?: Prisma.SpriteVariantScalarWhereInput | Prisma.SpriteVariantScalarWhereInput[]
+  id?: Prisma.IntFilter<"SpriteVariant"> | number
+  variantId?: Prisma.IntFilter<"SpriteVariant"> | number
+  spriteId?: Prisma.IntFilter<"SpriteVariant"> | number
+  imageUrl?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
+  imageStorageId?: Prisma.StringNullableFilter<"SpriteVariant"> | string | null
 }
 
-export type SpriteVariantUncheckedCreateWithoutUserCollectionsInput = {
+export type SpriteVariantCreateWithoutVariantInput = {
+  imageUrl?: string | null
+  imageStorageId?: string | null
+  sprite: Prisma.SpriteCreateNestedOneWithoutSpriteVariantsInput
+  seasons?: Prisma.SeasonSpriteVariantCreateNestedManyWithoutSpriteVariantInput
+  userCollections?: Prisma.UserCollectionCreateNestedManyWithoutSpriteVariantInput
+}
+
+export type SpriteVariantUncheckedCreateWithoutVariantInput = {
   id?: number
-  seasonId: number
+  spriteId: number
+  imageUrl?: string | null
+  imageStorageId?: string | null
+  seasons?: Prisma.SeasonSpriteVariantUncheckedCreateNestedManyWithoutSpriteVariantInput
+  userCollections?: Prisma.UserCollectionUncheckedCreateNestedManyWithoutSpriteVariantInput
+}
+
+export type SpriteVariantCreateOrConnectWithoutVariantInput = {
+  where: Prisma.SpriteVariantWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutVariantInput, Prisma.SpriteVariantUncheckedCreateWithoutVariantInput>
+}
+
+export type SpriteVariantCreateManyVariantInputEnvelope = {
+  data: Prisma.SpriteVariantCreateManyVariantInput | Prisma.SpriteVariantCreateManyVariantInput[]
+  skipDuplicates?: boolean
+}
+
+export type SpriteVariantUpsertWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.SpriteVariantWhereUniqueInput
+  update: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutVariantInput, Prisma.SpriteVariantUncheckedUpdateWithoutVariantInput>
+  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutVariantInput, Prisma.SpriteVariantUncheckedCreateWithoutVariantInput>
+}
+
+export type SpriteVariantUpdateWithWhereUniqueWithoutVariantInput = {
+  where: Prisma.SpriteVariantWhereUniqueInput
+  data: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutVariantInput, Prisma.SpriteVariantUncheckedUpdateWithoutVariantInput>
+}
+
+export type SpriteVariantUpdateManyWithWhereWithoutVariantInput = {
+  where: Prisma.SpriteVariantScalarWhereInput
+  data: Prisma.XOR<Prisma.SpriteVariantUpdateManyMutationInput, Prisma.SpriteVariantUncheckedUpdateManyWithoutVariantInput>
+}
+
+export type SpriteVariantCreateWithoutSeasonsInput = {
+  imageUrl?: string | null
+  imageStorageId?: string | null
+  variant: Prisma.VariantCreateNestedOneWithoutSpriteVariantsInput
+  sprite: Prisma.SpriteCreateNestedOneWithoutSpriteVariantsInput
+  userCollections?: Prisma.UserCollectionCreateNestedManyWithoutSpriteVariantInput
+}
+
+export type SpriteVariantUncheckedCreateWithoutSeasonsInput = {
+  id?: number
   variantId: number
   spriteId: number
   imageUrl?: string | null
   imageStorageId?: string | null
-  isReleased: boolean
+  userCollections?: Prisma.UserCollectionUncheckedCreateNestedManyWithoutSpriteVariantInput
+}
+
+export type SpriteVariantCreateOrConnectWithoutSeasonsInput = {
+  where: Prisma.SpriteVariantWhereUniqueInput
+  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonsInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonsInput>
+}
+
+export type SpriteVariantUpsertWithoutSeasonsInput = {
+  update: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutSeasonsInput, Prisma.SpriteVariantUncheckedUpdateWithoutSeasonsInput>
+  create: Prisma.XOR<Prisma.SpriteVariantCreateWithoutSeasonsInput, Prisma.SpriteVariantUncheckedCreateWithoutSeasonsInput>
+  where?: Prisma.SpriteVariantWhereInput
+}
+
+export type SpriteVariantUpdateToOneWithWhereWithoutSeasonsInput = {
+  where?: Prisma.SpriteVariantWhereInput
+  data: Prisma.XOR<Prisma.SpriteVariantUpdateWithoutSeasonsInput, Prisma.SpriteVariantUncheckedUpdateWithoutSeasonsInput>
+}
+
+export type SpriteVariantUpdateWithoutSeasonsInput = {
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variant?: Prisma.VariantUpdateOneRequiredWithoutSpriteVariantsNestedInput
+  sprite?: Prisma.SpriteUpdateOneRequiredWithoutSpriteVariantsNestedInput
+  userCollections?: Prisma.UserCollectionUpdateManyWithoutSpriteVariantNestedInput
+}
+
+export type SpriteVariantUncheckedUpdateWithoutSeasonsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  variantId?: Prisma.IntFieldUpdateOperationsInput | number
+  spriteId?: Prisma.IntFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userCollections?: Prisma.UserCollectionUncheckedUpdateManyWithoutSpriteVariantNestedInput
+}
+
+export type SpriteVariantCreateWithoutUserCollectionsInput = {
+  imageUrl?: string | null
+  imageStorageId?: string | null
+  variant: Prisma.VariantCreateNestedOneWithoutSpriteVariantsInput
+  sprite: Prisma.SpriteCreateNestedOneWithoutSpriteVariantsInput
+  seasons?: Prisma.SeasonSpriteVariantCreateNestedManyWithoutSpriteVariantInput
+}
+
+export type SpriteVariantUncheckedCreateWithoutUserCollectionsInput = {
+  id?: number
+  variantId: number
+  spriteId: number
+  imageUrl?: string | null
+  imageStorageId?: string | null
+  seasons?: Prisma.SeasonSpriteVariantUncheckedCreateNestedManyWithoutSpriteVariantInput
 }
 
 export type SpriteVariantCreateOrConnectWithoutUserCollectionsInput = {
@@ -762,131 +693,80 @@ export type SpriteVariantUpdateToOneWithWhereWithoutUserCollectionsInput = {
 export type SpriteVariantUpdateWithoutUserCollectionsInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  season?: Prisma.SeasonUpdateOneRequiredWithoutSpriteVariantsNestedInput
   variant?: Prisma.VariantUpdateOneRequiredWithoutSpriteVariantsNestedInput
   sprite?: Prisma.SpriteUpdateOneRequiredWithoutSpriteVariantsNestedInput
+  seasons?: Prisma.SeasonSpriteVariantUpdateManyWithoutSpriteVariantNestedInput
 }
 
 export type SpriteVariantUncheckedUpdateWithoutUserCollectionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  seasonId?: Prisma.IntFieldUpdateOperationsInput | number
   variantId?: Prisma.IntFieldUpdateOperationsInput | number
   spriteId?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-}
-
-export type SpriteVariantCreateManySeasonInput = {
-  id?: number
-  variantId: number
-  spriteId: number
-  imageUrl?: string | null
-  imageStorageId?: string | null
-  isReleased: boolean
-}
-
-export type SpriteVariantUpdateWithoutSeasonInput = {
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  variant?: Prisma.VariantUpdateOneRequiredWithoutSpriteVariantsNestedInput
-  sprite?: Prisma.SpriteUpdateOneRequiredWithoutSpriteVariantsNestedInput
-  userCollections?: Prisma.UserCollectionUpdateManyWithoutSpriteVariantNestedInput
-}
-
-export type SpriteVariantUncheckedUpdateWithoutSeasonInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  variantId?: Prisma.IntFieldUpdateOperationsInput | number
-  spriteId?: Prisma.IntFieldUpdateOperationsInput | number
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  userCollections?: Prisma.UserCollectionUncheckedUpdateManyWithoutSpriteVariantNestedInput
-}
-
-export type SpriteVariantUncheckedUpdateManyWithoutSeasonInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  variantId?: Prisma.IntFieldUpdateOperationsInput | number
-  spriteId?: Prisma.IntFieldUpdateOperationsInput | number
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-}
-
-export type SpriteVariantCreateManyVariantInput = {
-  id?: number
-  seasonId: number
-  spriteId: number
-  imageUrl?: string | null
-  imageStorageId?: string | null
-  isReleased: boolean
-}
-
-export type SpriteVariantUpdateWithoutVariantInput = {
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  season?: Prisma.SeasonUpdateOneRequiredWithoutSpriteVariantsNestedInput
-  sprite?: Prisma.SpriteUpdateOneRequiredWithoutSpriteVariantsNestedInput
-  userCollections?: Prisma.UserCollectionUpdateManyWithoutSpriteVariantNestedInput
-}
-
-export type SpriteVariantUncheckedUpdateWithoutVariantInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  seasonId?: Prisma.IntFieldUpdateOperationsInput | number
-  spriteId?: Prisma.IntFieldUpdateOperationsInput | number
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  userCollections?: Prisma.UserCollectionUncheckedUpdateManyWithoutSpriteVariantNestedInput
-}
-
-export type SpriteVariantUncheckedUpdateManyWithoutVariantInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
-  seasonId?: Prisma.IntFieldUpdateOperationsInput | number
-  spriteId?: Prisma.IntFieldUpdateOperationsInput | number
-  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seasons?: Prisma.SeasonSpriteVariantUncheckedUpdateManyWithoutSpriteVariantNestedInput
 }
 
 export type SpriteVariantCreateManySpriteInput = {
   id?: number
-  seasonId: number
   variantId: number
   imageUrl?: string | null
   imageStorageId?: string | null
-  isReleased: boolean
 }
 
 export type SpriteVariantUpdateWithoutSpriteInput = {
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  season?: Prisma.SeasonUpdateOneRequiredWithoutSpriteVariantsNestedInput
   variant?: Prisma.VariantUpdateOneRequiredWithoutSpriteVariantsNestedInput
+  seasons?: Prisma.SeasonSpriteVariantUpdateManyWithoutSpriteVariantNestedInput
   userCollections?: Prisma.UserCollectionUpdateManyWithoutSpriteVariantNestedInput
 }
 
 export type SpriteVariantUncheckedUpdateWithoutSpriteInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  seasonId?: Prisma.IntFieldUpdateOperationsInput | number
   variantId?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seasons?: Prisma.SeasonSpriteVariantUncheckedUpdateManyWithoutSpriteVariantNestedInput
   userCollections?: Prisma.UserCollectionUncheckedUpdateManyWithoutSpriteVariantNestedInput
 }
 
 export type SpriteVariantUncheckedUpdateManyWithoutSpriteInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
-  seasonId?: Prisma.IntFieldUpdateOperationsInput | number
   variantId?: Prisma.IntFieldUpdateOperationsInput | number
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  isReleased?: Prisma.BoolFieldUpdateOperationsInput | boolean
+}
+
+export type SpriteVariantCreateManyVariantInput = {
+  id?: number
+  spriteId: number
+  imageUrl?: string | null
+  imageStorageId?: string | null
+}
+
+export type SpriteVariantUpdateWithoutVariantInput = {
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sprite?: Prisma.SpriteUpdateOneRequiredWithoutSpriteVariantsNestedInput
+  seasons?: Prisma.SeasonSpriteVariantUpdateManyWithoutSpriteVariantNestedInput
+  userCollections?: Prisma.UserCollectionUpdateManyWithoutSpriteVariantNestedInput
+}
+
+export type SpriteVariantUncheckedUpdateWithoutVariantInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  spriteId?: Prisma.IntFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seasons?: Prisma.SeasonSpriteVariantUncheckedUpdateManyWithoutSpriteVariantNestedInput
+  userCollections?: Prisma.UserCollectionUncheckedUpdateManyWithoutSpriteVariantNestedInput
+}
+
+export type SpriteVariantUncheckedUpdateManyWithoutVariantInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  spriteId?: Prisma.IntFieldUpdateOperationsInput | number
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageStorageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -895,10 +775,12 @@ export type SpriteVariantUncheckedUpdateManyWithoutSpriteInput = {
  */
 
 export type SpriteVariantCountOutputType = {
+  seasons: number
   userCollections: number
 }
 
 export type SpriteVariantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  seasons?: boolean | SpriteVariantCountOutputTypeCountSeasonsArgs
   userCollections?: boolean | SpriteVariantCountOutputTypeCountUserCollectionsArgs
 }
 
@@ -915,6 +797,13 @@ export type SpriteVariantCountOutputTypeDefaultArgs<ExtArgs extends runtime.Type
 /**
  * SpriteVariantCountOutputType without action
  */
+export type SpriteVariantCountOutputTypeCountSeasonsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SeasonSpriteVariantWhereInput
+}
+
+/**
+ * SpriteVariantCountOutputType without action
+ */
 export type SpriteVariantCountOutputTypeCountUserCollectionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserCollectionWhereInput
 }
@@ -922,70 +811,58 @@ export type SpriteVariantCountOutputTypeCountUserCollectionsArgs<ExtArgs extends
 
 export type SpriteVariantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  seasonId?: boolean
   variantId?: boolean
   spriteId?: boolean
   imageUrl?: boolean
   imageStorageId?: boolean
-  isReleased?: boolean
-  season?: boolean | Prisma.SeasonDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.VariantDefaultArgs<ExtArgs>
   sprite?: boolean | Prisma.SpriteDefaultArgs<ExtArgs>
+  seasons?: boolean | Prisma.SpriteVariant$seasonsArgs<ExtArgs>
   userCollections?: boolean | Prisma.SpriteVariant$userCollectionsArgs<ExtArgs>
   _count?: boolean | Prisma.SpriteVariantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["spriteVariant"]>
 
 export type SpriteVariantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  seasonId?: boolean
   variantId?: boolean
   spriteId?: boolean
   imageUrl?: boolean
   imageStorageId?: boolean
-  isReleased?: boolean
-  season?: boolean | Prisma.SeasonDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.VariantDefaultArgs<ExtArgs>
   sprite?: boolean | Prisma.SpriteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["spriteVariant"]>
 
 export type SpriteVariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  seasonId?: boolean
   variantId?: boolean
   spriteId?: boolean
   imageUrl?: boolean
   imageStorageId?: boolean
-  isReleased?: boolean
-  season?: boolean | Prisma.SeasonDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.VariantDefaultArgs<ExtArgs>
   sprite?: boolean | Prisma.SpriteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["spriteVariant"]>
 
 export type SpriteVariantSelectScalar = {
   id?: boolean
-  seasonId?: boolean
   variantId?: boolean
   spriteId?: boolean
   imageUrl?: boolean
   imageStorageId?: boolean
-  isReleased?: boolean
 }
 
-export type SpriteVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seasonId" | "variantId" | "spriteId" | "imageUrl" | "imageStorageId" | "isReleased", ExtArgs["result"]["spriteVariant"]>
+export type SpriteVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "variantId" | "spriteId" | "imageUrl" | "imageStorageId", ExtArgs["result"]["spriteVariant"]>
 export type SpriteVariantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  season?: boolean | Prisma.SeasonDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.VariantDefaultArgs<ExtArgs>
   sprite?: boolean | Prisma.SpriteDefaultArgs<ExtArgs>
+  seasons?: boolean | Prisma.SpriteVariant$seasonsArgs<ExtArgs>
   userCollections?: boolean | Prisma.SpriteVariant$userCollectionsArgs<ExtArgs>
   _count?: boolean | Prisma.SpriteVariantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SpriteVariantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  season?: boolean | Prisma.SeasonDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.VariantDefaultArgs<ExtArgs>
   sprite?: boolean | Prisma.SpriteDefaultArgs<ExtArgs>
 }
 export type SpriteVariantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  season?: boolean | Prisma.SeasonDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.VariantDefaultArgs<ExtArgs>
   sprite?: boolean | Prisma.SpriteDefaultArgs<ExtArgs>
 }
@@ -993,19 +870,17 @@ export type SpriteVariantIncludeUpdateManyAndReturn<ExtArgs extends runtime.Type
 export type $SpriteVariantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SpriteVariant"
   objects: {
-    season: Prisma.$SeasonPayload<ExtArgs>
     variant: Prisma.$VariantPayload<ExtArgs>
     sprite: Prisma.$SpritePayload<ExtArgs>
+    seasons: Prisma.$SeasonSpriteVariantPayload<ExtArgs>[]
     userCollections: Prisma.$UserCollectionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
-    seasonId: number
     variantId: number
     spriteId: number
     imageUrl: string | null
     imageStorageId: string | null
-    isReleased: boolean
   }, ExtArgs["result"]["spriteVariant"]>
   composites: {}
 }
@@ -1400,9 +1275,9 @@ readonly fields: SpriteVariantFieldRefs;
  */
 export interface Prisma__SpriteVariantClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  season<T extends Prisma.SeasonDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SeasonDefaultArgs<ExtArgs>>): Prisma.Prisma__SeasonClient<runtime.Types.Result.GetResult<Prisma.$SeasonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   variant<T extends Prisma.VariantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.VariantDefaultArgs<ExtArgs>>): Prisma.Prisma__VariantClient<runtime.Types.Result.GetResult<Prisma.$VariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sprite<T extends Prisma.SpriteDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpriteDefaultArgs<ExtArgs>>): Prisma.Prisma__SpriteClient<runtime.Types.Result.GetResult<Prisma.$SpritePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  seasons<T extends Prisma.SpriteVariant$seasonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpriteVariant$seasonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SeasonSpriteVariantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   userCollections<T extends Prisma.SpriteVariant$userCollectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SpriteVariant$userCollectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserCollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1434,12 +1309,10 @@ export interface Prisma__SpriteVariantClient<T, Null = never, ExtArgs extends ru
  */
 export interface SpriteVariantFieldRefs {
   readonly id: Prisma.FieldRef<"SpriteVariant", 'Int'>
-  readonly seasonId: Prisma.FieldRef<"SpriteVariant", 'Int'>
   readonly variantId: Prisma.FieldRef<"SpriteVariant", 'Int'>
   readonly spriteId: Prisma.FieldRef<"SpriteVariant", 'Int'>
   readonly imageUrl: Prisma.FieldRef<"SpriteVariant", 'String'>
   readonly imageStorageId: Prisma.FieldRef<"SpriteVariant", 'String'>
-  readonly isReleased: Prisma.FieldRef<"SpriteVariant", 'Boolean'>
 }
     
 
@@ -1838,6 +1711,30 @@ export type SpriteVariantDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many SpriteVariants to delete.
    */
   limit?: number
+}
+
+/**
+ * SpriteVariant.seasons
+ */
+export type SpriteVariant$seasonsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SeasonSpriteVariant
+   */
+  select?: Prisma.SeasonSpriteVariantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SeasonSpriteVariant
+   */
+  omit?: Prisma.SeasonSpriteVariantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SeasonSpriteVariantInclude<ExtArgs> | null
+  where?: Prisma.SeasonSpriteVariantWhereInput
+  orderBy?: Prisma.SeasonSpriteVariantOrderByWithRelationInput | Prisma.SeasonSpriteVariantOrderByWithRelationInput[]
+  cursor?: Prisma.SeasonSpriteVariantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SeasonSpriteVariantScalarFieldEnum | Prisma.SeasonSpriteVariantScalarFieldEnum[]
 }
 
 /**

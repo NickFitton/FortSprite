@@ -1,4 +1,5 @@
 import { useQuery } from "convex/react";
+import { History } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Skeleton } from "#/components/ui/skeleton";
 import {
@@ -29,11 +30,18 @@ type SpriteVariant = {
   imageStorageId: string | null;
   sprite: Pick<Sprite, "id">;
   variant: Pick<Variant, "id">;
+  /** The most recent earlier season this sprite variant was unvaulted from. */
+  returningFrom?: {
+    name: string;
+    chapterNumber: number;
+    seasonNumber: number;
+  } | null;
 };
 
 type UserCollection = {
   spriteVariantId: number;
   status: string;
+  isCarriedOver?: boolean;
 };
 
 export type SpriteVariantTableSelection<
@@ -85,11 +93,11 @@ export function SpriteVariantTable<
       return bySprite;
     }, new Map<number, Map<number, TSpriteVariant>>());
   }, [spriteVariants]);
-  const collectionStatusBySpriteVariantId = useMemo(() => {
+  const collectionBySpriteVariantId = useMemo(() => {
     return new Map(
       userCollections.map((collection) => [
         collection.spriteVariantId,
-        collection.status,
+        collection,
       ]),
     );
   }, [userCollections]);
@@ -118,9 +126,10 @@ export function SpriteVariantTable<
                       ? "Released"
                       : "Unreleased"
                     : "Undefined";
-                  const collectionStatus = spriteVariant
-                    ? collectionStatusBySpriteVariantId.get(spriteVariant.id)
+                  const collection = spriteVariant
+                    ? collectionBySpriteVariantId.get(spriteVariant.id)
                     : undefined;
+                  const collectionStatus = collection?.status;
 
                   return (
                     <TableCell
@@ -154,6 +163,8 @@ export function SpriteVariantTable<
                           hideMissingSpriteVariantFallback={
                             hideMissingSpriteVariantDetails
                           }
+                          returningFrom={spriteVariant?.returningFrom}
+                          isCarriedOver={collection?.isCarriedOver ?? false}
                         />
                       </button>
                     </TableCell>
@@ -173,11 +184,15 @@ function SpriteVariantCell({
   label,
   status,
   hideMissingSpriteVariantFallback,
+  returningFrom,
+  isCarriedOver,
 }: {
   imageStorageId: string | null | undefined;
   label: string;
   status: string | undefined;
   hideMissingSpriteVariantFallback: boolean;
+  returningFrom: SpriteVariant["returningFrom"];
+  isCarriedOver: boolean;
 }) {
   const imageRef = useRef<HTMLImageElement>(null);
   const isMissingSpriteVariant = imageStorageId === undefined;
@@ -220,6 +235,23 @@ function SpriteVariantCell({
           } ${imageStorageId ? "" : "brightness-0"}`}
           onLoad={() => setLoadedImageUrl(imageUrl)}
         />
+      )}
+      {returningFrom && (
+        <span
+          className="absolute top-1 left-1 rounded-full bg-violet-700 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white shadow-sm"
+          title={`Unvaulted from Chapter ${returningFrom.chapterNumber}, Season ${returningFrom.seasonNumber} (${returningFrom.name})`}
+        >
+          Returning
+        </span>
+      )}
+      {isCarriedOver && (
+        <span
+          className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm"
+          title="Carried over from an earlier season"
+        >
+          <History aria-hidden="true" className="size-3" />
+          <span className="sr-only">Carried over from an earlier season</span>
+        </span>
       )}
       {status && (
         <span className="absolute right-2 bottom-2 rounded-full bg-background/90 px-2 py-1 text-xs font-medium shadow-sm">

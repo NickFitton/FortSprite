@@ -47,20 +47,37 @@ export { Prisma }
  */
 export type Season = Prisma.SeasonModel
 /**
+ * Model Sprite
+ * A sprite exists independently of seasons. Seasons pick up sprites through
+ * SeasonSprite, so a sprite that is unvaulted keeps its identity.
+ */
+export type Sprite = Prisma.SpriteModel
+/**
  * Model Variant
  * 
  */
 export type Variant = Prisma.VariantModel
 /**
- * Model Sprite
- * 
- */
-export type Sprite = Prisma.SpriteModel
-/**
  * Model SpriteVariant
- * 
+ * A collectable sprite variant. User collection progress is recorded against
+ * it, so progress carries over to every season the sprite variant appears in.
  */
 export type SpriteVariant = Prisma.SpriteVariantModel
+/**
+ * Model SeasonSprite
+ * 
+ */
+export type SeasonSprite = Prisma.SeasonSpriteModel
+/**
+ * Model SeasonVariant
+ * 
+ */
+export type SeasonVariant = Prisma.SeasonVariantModel
+/**
+ * Model SeasonSpriteVariant
+ * 
+ */
+export type SeasonSpriteVariant = Prisma.SeasonSpriteVariantModel
 /**
  * Model UserCollection
  * 

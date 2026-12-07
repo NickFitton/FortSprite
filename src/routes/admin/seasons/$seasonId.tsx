@@ -44,37 +44,91 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "../../../../convex/_generated/api";
 import type { Id } from "../../../../convex/_generated/dataModel";
 
+const seasonLabelSelect = {
+  id: true,
+  chapterNumber: true,
+  seasonNumber: true,
+} as const;
+
 const getSeasonSpriteVariables = createServerFn({ method: "GET" })
   .validator(z.coerce.number().int().positive())
   .handler(async ({ data: seasonId }) => {
     await requireAdmin();
 
-    return prisma.season.findUniqueOrThrow({
-      where: { id: seasonId },
-      select: {
-        sprites: {
-          orderBy: [{ order: "asc" }, { id: "asc" }],
-        },
-        variants: {
-          orderBy: [{ order: "asc" }, { id: "asc" }],
-        },
-        spriteVariants: {
-          orderBy: { id: "asc" },
-          select: {
-            id: true,
-            sprite: { select: { id: true, name: true } },
-            variant: { select: { id: true, name: true } },
-            isReleased: true,
-            imageUrl: true,
-            imageStorageId: true,
+    const [season, otherSprites, otherVariants] = await Promise.all([
+      prisma.season.findUniqueOrThrow({
+        where: { id: seasonId },
+        select: {
+          sprites: {
+            orderBy: [{ order: "asc" }, { spriteId: "asc" }],
+            select: {
+              sprite: { select: { id: true, name: true, description: true } },
+            },
+          },
+          variants: {
+            orderBy: [{ order: "asc" }, { variantId: "asc" }],
+            select: {
+              variant: { select: { id: true, name: true, effect: true } },
+            },
+          },
+          spriteVariants: {
+            orderBy: { spriteVariantId: "asc" },
+            select: {
+              isReleased: true,
+              spriteVariant: {
+                select: {
+                  id: true,
+                  sprite: { select: { id: true, name: true } },
+                  variant: { select: { id: true, name: true } },
+                  imageUrl: true,
+                  imageStorageId: true,
+                },
+              },
+            },
           },
         },
-      },
-    });
+      }),
+      prisma.sprite.findMany({
+        where: { seasons: { none: { seasonId } } },
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          _count: { select: { spriteVariants: true } },
+          seasons: { select: { season: { select: seasonLabelSelect } } },
+        },
+      }),
+      prisma.variant.findMany({
+        where: { seasons: { none: { seasonId } } },
+        orderBy: { name: "asc" },
+        select: {
+          id: true,
+          name: true,
+          effect: true,
+          seasons: { select: { season: { select: seasonLabelSelect } } },
+        },
+      }),
+    ]);
+
+    return {
+      sprites: season.sprites.map(({ sprite }) => sprite),
+      variants: season.variants.map(({ variant }) => variant),
+      spriteVariants: season.spriteVariants.map(
+        ({ isReleased, spriteVariant }) => ({ ...spriteVariant, isReleased }),
+      ),
+      returningSprites: otherSprites.map(({ seasons, _count, ...sprite }) => ({
+        ...sprite,
+        spriteVariantCount: _count.spriteVariants,
+        seasons: seasons.map(({ season }) => season),
+      })),
+      existingVariants: otherVariants.map(({ seasons, ...variant }) => ({
+        ...variant,
+        seasons: seasons.map(({ season }) => season),
+      })),
+    };
   });
 
 const saveSpriteVariantSchema = z.object({
-  id: z.number().int().positive().nullable(),
   seasonId: z.number().int().positive(),
   spriteId: z.number().int().positive(),
   variantId: z.number().int().positive(),
@@ -88,71 +142,70 @@ const saveSpriteVariant = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdmin();
 
-    const [sprite, variant] = await Promise.all([
-      prisma.sprite.findFirst({
-        where: { id: data.spriteId, seasonId: data.seasonId },
-        select: { id: true },
+    const [seasonSprite, seasonVariant] = await Promise.all([
+      prisma.seasonSprite.findUnique({
+        where: {
+          seasonId_spriteId: {
+            seasonId: data.seasonId,
+            spriteId: data.spriteId,
+          },
+        },
+        select: { spriteId: true },
       }),
-      prisma.variant.findFirst({
-        where: { id: data.variantId, seasonId: data.seasonId },
-        select: { id: true },
+      prisma.seasonVariant.findUnique({
+        where: {
+          seasonId_variantId: {
+            seasonId: data.seasonId,
+            variantId: data.variantId,
+          },
+        },
+        select: { variantId: true },
       }),
     ]);
 
-    if (!sprite || !variant) {
+    if (!seasonSprite || !seasonVariant) {
       throw new Error("The sprite or variant does not belong to this season.");
     }
 
-    const values = {
-      isReleased: data.isReleased,
+    const image = {
       imageUrl: data.imageUrl,
       imageStorageId: data.imageStorageId,
     };
 
-    if (data.id) {
-      const existing = await prisma.spriteVariant.findFirst({
+    return prisma.$transaction(async (tx) => {
+      // The image belongs to the sprite variant itself, so it is shared by
+      // every season the sprite variant appears in.
+      const spriteVariant = await tx.spriteVariant.upsert({
         where: {
-          id: data.id,
-          seasonId: data.seasonId,
+          spriteId_variantId: {
+            spriteId: data.spriteId,
+            variantId: data.variantId,
+          },
+        },
+        create: {
+          ...image,
           spriteId: data.spriteId,
           variantId: data.variantId,
         },
-        select: { id: true },
+        update: image,
       });
 
-      if (!existing) {
-        throw new Error("The sprite variant no longer exists.");
-      }
-
-      return prisma.spriteVariant.update({
-        where: { id: existing.id },
-        data: values,
+      await tx.seasonSpriteVariant.upsert({
+        where: {
+          seasonId_spriteVariantId: {
+            seasonId: data.seasonId,
+            spriteVariantId: spriteVariant.id,
+          },
+        },
+        create: {
+          seasonId: data.seasonId,
+          spriteVariantId: spriteVariant.id,
+          isReleased: data.isReleased,
+        },
+        update: { isReleased: data.isReleased },
       });
-    }
 
-    const existing = await prisma.spriteVariant.findFirst({
-      where: {
-        seasonId: data.seasonId,
-        spriteId: data.spriteId,
-        variantId: data.variantId,
-      },
-      select: { id: true },
-    });
-
-    if (existing) {
-      return prisma.spriteVariant.update({
-        where: { id: existing.id },
-        data: values,
-      });
-    }
-
-    return prisma.spriteVariant.create({
-      data: {
-        ...values,
-        seasonId: data.seasonId,
-        spriteId: data.spriteId,
-        variantId: data.variantId,
-      },
+      return spriteVariant;
     });
   });
 
@@ -172,9 +225,9 @@ const createSprite = createServerFn({ method: "POST" })
 
     return prisma.sprite.create({
       data: {
-        seasonId: data.seasonId,
         name: data.name,
         description: data.description,
+        seasons: { create: { seasonId: data.seasonId } },
       },
     });
   });
@@ -195,10 +248,68 @@ const createVariant = createServerFn({ method: "POST" })
 
     return prisma.variant.create({
       data: {
-        seasonId: data.seasonId,
         name: data.name,
         effect: data.effect,
+        seasons: { create: { seasonId: data.seasonId } },
       },
+    });
+  });
+
+/**
+ * Adds an unvaulted sprite to the season, along with every sprite variant it
+ * already has. The returning sprite variants start unreleased.
+ */
+const addReturningSprite = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      seasonId: z.number().int().positive(),
+      spriteId: z.number().int().positive(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+
+    await prisma.$transaction(async (tx) => {
+      const spriteVariants = await tx.spriteVariant.findMany({
+        where: { spriteId: data.spriteId },
+        select: { id: true, variantId: true },
+      });
+
+      await tx.seasonSprite.createMany({
+        data: [{ seasonId: data.seasonId, spriteId: data.spriteId }],
+        skipDuplicates: true,
+      });
+      await tx.seasonVariant.createMany({
+        data: spriteVariants.map(({ variantId }) => ({
+          seasonId: data.seasonId,
+          variantId,
+        })),
+        skipDuplicates: true,
+      });
+      await tx.seasonSpriteVariant.createMany({
+        data: spriteVariants.map(({ id }) => ({
+          seasonId: data.seasonId,
+          spriteVariantId: id,
+          isReleased: false,
+        })),
+        skipDuplicates: true,
+      });
+    });
+  });
+
+const addExistingVariant = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      seasonId: z.number().int().positive(),
+      variantId: z.number().int().positive(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+
+    await prisma.seasonVariant.createMany({
+      data: [{ seasonId: data.seasonId, variantId: data.variantId }],
+      skipDuplicates: true,
     });
   });
 
@@ -210,9 +321,19 @@ export const Route = createFileRoute("/admin/seasons/$seasonId")({
 function RouteComponent() {
   const router = useRouter();
   const { seasonId } = Route.useParams();
-  const { sprites, variants, spriteVariants } = Route.useLoaderData();
+  const {
+    sprites,
+    variants,
+    spriteVariants,
+    returningSprites,
+    existingVariants,
+  } = Route.useLoaderData();
   const [open, setOpen] = useState<
-    "createSprite" | "createVariant" | undefined
+    | "createSprite"
+    | "createVariant"
+    | "addReturningSprite"
+    | "addExistingVariant"
+    | undefined
   >();
   const [selectedSpriteVariant, setSelectedSpriteVariant] = useState<{
     sprite: (typeof sprites)[number];
@@ -260,8 +381,14 @@ function RouteComponent() {
                 );
               })}
             </CardContent>
-            <CardFooter>
+            <CardFooter className="gap-2">
               <Button onClick={() => setOpen("createSprite")}>Create</Button>
+              <Button
+                variant="outline"
+                onClick={() => setOpen("addReturningSprite")}
+              >
+                Add returning sprite
+              </Button>
             </CardFooter>
           </Card>
         </TabsContent>
@@ -283,8 +410,14 @@ function RouteComponent() {
                 </Item>
               ))}
             </CardContent>
-            <CardFooter>
+            <CardFooter className="gap-2">
               <Button onClick={() => setOpen("createVariant")}>Create</Button>
+              <Button
+                variant="outline"
+                onClick={() => setOpen("addExistingVariant")}
+              >
+                Add existing variant
+              </Button>
             </CardFooter>
           </Card>
         </TabsContent>
@@ -333,6 +466,58 @@ function RouteComponent() {
           setOpen(undefined);
         }}
       />
+      <AddFromEarlierSeasonDialog
+        open={open === "addReturningSprite"}
+        title="Add returning sprite"
+        description="Add an unvaulted sprite from an earlier season. Its sprite variants come with it, unreleased, and players keep the progress they already recorded."
+        emptyMessage="Every sprite is already in this season."
+        items={returningSprites.map((sprite) => ({
+          id: sprite.id,
+          name: sprite.name,
+          detail: `${sprite.spriteVariantCount} sprite variant${sprite.spriteVariantCount === 1 ? "" : "s"} · ${formatSeasons(sprite.seasons)}`,
+        }))}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setOpen(undefined);
+          }
+        }}
+        onAdd={async (item) => {
+          await addReturningSprite({
+            data: { seasonId: Number(seasonId), spriteId: item.id },
+          });
+          await router.invalidate();
+          toast.add({
+            title: "Returning sprite added",
+            description: `${item.name} and its sprite variants are in this season. Mark them released once they're live.`,
+          });
+        }}
+      />
+      <AddFromEarlierSeasonDialog
+        open={open === "addExistingVariant"}
+        title="Add existing variant"
+        description="Reuse a variant from an earlier season so returning sprite variants line up."
+        emptyMessage="Every variant is already in this season."
+        items={existingVariants.map((variant) => ({
+          id: variant.id,
+          name: variant.name,
+          detail: `${variant.effect} · ${formatSeasons(variant.seasons)}`,
+        }))}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setOpen(undefined);
+          }
+        }}
+        onAdd={async (item) => {
+          await addExistingVariant({
+            data: { seasonId: Number(seasonId), variantId: item.id },
+          });
+          await router.invalidate();
+          toast.add({
+            title: "Variant added",
+            description: `${item.name} can now be assigned to sprites.`,
+          });
+        }}
+      />
       {selectedSpriteVariant && (
         <ManageSpriteVariantDialog
           key={`${selectedSpriteVariant.sprite.id}-${selectedSpriteVariant.variant.id}-${selectedSpriteVariant.spriteVariant?.id ?? "new"}`}
@@ -351,6 +536,91 @@ function RouteComponent() {
         />
       )}
     </div>
+  );
+}
+
+function formatSeasons(
+  seasons: { chapterNumber: number; seasonNumber: number }[],
+) {
+  if (seasons.length === 0) {
+    return "Not in any season";
+  }
+
+  return [...seasons]
+    .sort(
+      (a, b) =>
+        a.chapterNumber - b.chapterNumber || a.seasonNumber - b.seasonNumber,
+    )
+    .map(
+      ({ chapterNumber, seasonNumber }) => `C${chapterNumber}S${seasonNumber}`,
+    )
+    .join(", ");
+}
+
+function AddFromEarlierSeasonDialog({
+  open,
+  title,
+  description,
+  emptyMessage,
+  items,
+  onOpenChange,
+  onAdd,
+}: {
+  open: boolean;
+  title: string;
+  description: string;
+  emptyMessage: string;
+  items: { id: number; name: string; detail: string }[];
+  onOpenChange: (open: boolean) => void;
+  onAdd: (item: { id: number; name: string }) => Promise<void>;
+}) {
+  const [addingId, setAddingId] = useState<number>();
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <div className="flex max-h-96 flex-col gap-2 overflow-y-auto">
+          {items.length === 0 && (
+            <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+          )}
+          {items.map((item) => (
+            <Item key={item.id} variant="outline">
+              <ItemContent>
+                <ItemTitle>{item.name}</ItemTitle>
+                <ItemDescription>{item.detail}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={addingId !== undefined}
+                  onClick={async () => {
+                    setAddingId(item.id);
+                    try {
+                      await onAdd(item);
+                    } catch (error) {
+                      console.error(`Failed to add ${item.name}:`, error);
+                      toast.add({
+                        title: `Couldn't add ${item.name}`,
+                        description: "Please try again.",
+                      });
+                    } finally {
+                      setAddingId(undefined);
+                    }
+                  }}
+                >
+                  {addingId === item.id ? "Adding…" : "Add"}
+                </Button>
+              </ItemActions>
+            </Item>
+          ))}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -637,7 +907,6 @@ function ManageSpriteVariantDialog({
 
         await saveSpriteVariant({
           data: {
-            id: spriteVariant?.id ?? null,
             seasonId,
             spriteId: sprite.id,
             variantId: variant.id,
