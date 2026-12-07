@@ -24,13 +24,13 @@ import {
 
 const publicSeasonCacheHeaders = {
   "Cache-Control": "public, max-age=0, must-revalidate",
-  "Vercel-CDN-Cache-Control":
-    "public, s-maxage=300, stale-while-revalidate=60",
+  "Vercel-CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=60",
 };
 
 type UserCollection = {
   spriteVariantId: number;
   status: string;
+  isCarriedOver: boolean;
 };
 
 export const Route = createFileRoute("/seasons/$seasonId")({
@@ -75,10 +75,10 @@ function SeasonPage() {
   const [overviewContentHeight, setOverviewContentHeight] = useState<number>();
   const progressCaptureRef = useRef<HTMLElement>(null);
   const overviewContentRef = useRef<HTMLDivElement>(null);
-  const collectionStatusBySpriteVariantId = new Map(
+  const collectionBySpriteVariantId = new Map(
     userCollections.map((collection) => [
       collection.spriteVariantId,
-      collection.status,
+      collection,
     ]),
   );
 
@@ -120,7 +120,13 @@ function SeasonPage() {
         return overview;
       }
 
-      switch (collectionStatusBySpriteVariantId.get(spriteVariant.id)) {
+      const collection = collectionBySpriteVariantId.get(spriteVariant.id);
+
+      if (collection?.isCarriedOver) {
+        overview.carriedOver += 1;
+      }
+
+      switch (collection?.status) {
         case "MASTERED":
           overview.mastered += 1;
           break;
@@ -133,7 +139,7 @@ function SeasonPage() {
 
       return overview;
     },
-    { notFound: 0, extracted: 0, mastered: 0 },
+    { notFound: 0, extracted: 0, mastered: 0, carriedOver: 0 },
   );
   const releasedSpriteCount =
     releasedSpriteOverview.notFound +
@@ -356,6 +362,15 @@ function SeasonPage() {
                         </dd>
                       </div>
                     </div>
+                    <Separator />
+                    <div className="flex items-center justify-between gap-4 text-sm">
+                      <span className="text-muted-foreground">
+                        Carried over from earlier seasons
+                      </span>
+                      <span className="font-semibold text-violet-700 dark:text-violet-300">
+                        {releasedSpriteOverview.carriedOver}
+                      </span>
+                    </div>
                   </Card>
                 </TabsContent>
                 <TabsContent value="chart" className="pt-4">
@@ -469,6 +484,7 @@ function SeasonPage() {
                           {
                             spriteVariantId: collection.spriteVariantId,
                             status: collection.status,
+                            isCarriedOver: collection.seasonId !== season.id,
                           },
                         ]
                       : withoutUpdatedSprite;

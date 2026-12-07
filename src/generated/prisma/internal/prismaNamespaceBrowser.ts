@@ -52,9 +52,12 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Season: 'Season',
-  Variant: 'Variant',
   Sprite: 'Sprite',
+  Variant: 'Variant',
   SpriteVariant: 'SpriteVariant',
+  SeasonSprite: 'SeasonSprite',
+  SeasonVariant: 'SeasonVariant',
+  SeasonSpriteVariant: 'SeasonSpriteVariant',
   UserCollection: 'UserCollection'
 } as const
 
@@ -85,40 +88,61 @@ export const SeasonScalarFieldEnum = {
 export type SeasonScalarFieldEnum = (typeof SeasonScalarFieldEnum)[keyof typeof SeasonScalarFieldEnum]
 
 
-export const VariantScalarFieldEnum = {
-  id: 'id',
-  seasonId: 'seasonId',
-  name: 'name',
-  effect: 'effect',
-  order: 'order'
-} as const
-
-export type VariantScalarFieldEnum = (typeof VariantScalarFieldEnum)[keyof typeof VariantScalarFieldEnum]
-
-
 export const SpriteScalarFieldEnum = {
   id: 'id',
-  seasonId: 'seasonId',
   name: 'name',
   description: 'description',
-  order: 'order',
   imageUrl: 'imageUrl'
 } as const
 
 export type SpriteScalarFieldEnum = (typeof SpriteScalarFieldEnum)[keyof typeof SpriteScalarFieldEnum]
 
 
+export const VariantScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  effect: 'effect'
+} as const
+
+export type VariantScalarFieldEnum = (typeof VariantScalarFieldEnum)[keyof typeof VariantScalarFieldEnum]
+
+
 export const SpriteVariantScalarFieldEnum = {
   id: 'id',
-  seasonId: 'seasonId',
   variantId: 'variantId',
   spriteId: 'spriteId',
   imageUrl: 'imageUrl',
-  imageStorageId: 'imageStorageId',
-  isReleased: 'isReleased'
+  imageStorageId: 'imageStorageId'
 } as const
 
 export type SpriteVariantScalarFieldEnum = (typeof SpriteVariantScalarFieldEnum)[keyof typeof SpriteVariantScalarFieldEnum]
+
+
+export const SeasonSpriteScalarFieldEnum = {
+  seasonId: 'seasonId',
+  spriteId: 'spriteId',
+  order: 'order'
+} as const
+
+export type SeasonSpriteScalarFieldEnum = (typeof SeasonSpriteScalarFieldEnum)[keyof typeof SeasonSpriteScalarFieldEnum]
+
+
+export const SeasonVariantScalarFieldEnum = {
+  seasonId: 'seasonId',
+  variantId: 'variantId',
+  order: 'order'
+} as const
+
+export type SeasonVariantScalarFieldEnum = (typeof SeasonVariantScalarFieldEnum)[keyof typeof SeasonVariantScalarFieldEnum]
+
+
+export const SeasonSpriteVariantScalarFieldEnum = {
+  seasonId: 'seasonId',
+  spriteVariantId: 'spriteVariantId',
+  isReleased: 'isReleased'
+} as const
+
+export type SeasonSpriteVariantScalarFieldEnum = (typeof SeasonSpriteVariantScalarFieldEnum)[keyof typeof SeasonSpriteVariantScalarFieldEnum]
 
 
 export const UserCollectionScalarFieldEnum = {

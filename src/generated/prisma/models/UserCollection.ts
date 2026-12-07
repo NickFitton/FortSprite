@@ -672,6 +672,9 @@ export type $UserCollectionPayload<ExtArgs extends runtime.Types.Extensions.Inte
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     userId: string
+    /**
+     * The season the user first recorded this sprite variant in.
+     */
     seasonId: number
     spriteVariantId: number
     status: $Enums.CollectionStatus

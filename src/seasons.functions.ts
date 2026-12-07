@@ -54,27 +54,25 @@ export const getPublicSeasonById = createServerFn({ method: "GET" })
         chapterNumber: true,
         seasonNumber: true,
         sprites: {
-          orderBy: [{ order: "asc" }, { id: "asc" }],
-          select: {
-            id: true,
-            name: true,
-          },
+          orderBy: [{ order: "asc" }, { spriteId: "asc" }],
+          select: { sprite: { select: { id: true, name: true } } },
         },
         variants: {
-          orderBy: [{ order: "asc" }, { id: "asc" }],
-          select: {
-            id: true,
-            name: true,
-          },
+          orderBy: [{ order: "asc" }, { variantId: "asc" }],
+          select: { variant: { select: { id: true, name: true } } },
         },
         spriteVariants: {
-          orderBy: { id: "asc" },
+          orderBy: { spriteVariantId: "asc" },
           select: {
-            id: true,
             isReleased: true,
-            imageStorageId: true,
-            sprite: { select: { id: true } },
-            variant: { select: { id: true } },
+            spriteVariant: {
+              select: {
+                id: true,
+                imageStorageId: true,
+                spriteId: true,
+                variantId: true,
+              },
+            },
           },
         },
       },
@@ -84,8 +82,88 @@ export const getPublicSeasonById = createServerFn({ method: "GET" })
       throw new Response("Season not found", { status: 404 });
     }
 
-    return season;
+    const returningFromBySpriteVariantId = await getReturningFromSeasons(
+      season,
+      season.spriteVariants.map(({ spriteVariant }) => spriteVariant.id),
+    );
+
+    return {
+      id: season.id,
+      name: season.name,
+      chapterNumber: season.chapterNumber,
+      seasonNumber: season.seasonNumber,
+      sprites: season.sprites.map(({ sprite }) => sprite),
+      variants: season.variants.map(({ variant }) => variant),
+      spriteVariants: season.spriteVariants.map(
+        ({ isReleased, spriteVariant }) => ({
+          id: spriteVariant.id,
+          isReleased,
+          imageStorageId: spriteVariant.imageStorageId,
+          sprite: { id: spriteVariant.spriteId },
+          variant: { id: spriteVariant.variantId },
+          returningFrom:
+            returningFromBySpriteVariantId.get(spriteVariant.id) ?? null,
+        }),
+      ),
+    };
   });
+
+type SeasonOrder = { chapterNumber: number; seasonNumber: number };
+
+function compareSeasons(a: SeasonOrder, b: SeasonOrder) {
+  return a.chapterNumber - b.chapterNumber || a.seasonNumber - b.seasonNumber;
+}
+
+/**
+ * Finds, for each sprite variant, the most recent earlier public season it
+ * appeared in. A sprite variant with an earlier appearance has been unvaulted.
+ */
+async function getReturningFromSeasons(
+  season: SeasonOrder & { id: number },
+  spriteVariantIds: number[],
+) {
+  const earlierAppearances = await prisma.seasonSpriteVariant.findMany({
+    where: {
+      spriteVariantId: { in: spriteVariantIds },
+      seasonId: { not: season.id },
+      season: {
+        isPublic: true,
+        OR: [
+          { chapterNumber: { lt: season.chapterNumber } },
+          {
+            chapterNumber: season.chapterNumber,
+            seasonNumber: { lt: season.seasonNumber },
+          },
+        ],
+      },
+    },
+    select: {
+      spriteVariantId: true,
+      season: {
+        select: {
+          id: true,
+          name: true,
+          chapterNumber: true,
+          seasonNumber: true,
+        },
+      },
+    },
+  });
+  const returningFrom = new Map<
+    number,
+    (typeof earlierAppearances)[number]["season"]
+  >();
+
+  for (const { spriteVariantId, season: earlierSeason } of earlierAppearances) {
+    const current = returningFrom.get(spriteVariantId);
+
+    if (!current || compareSeasons(earlierSeason, current) > 0) {
+      returningFrom.set(spriteVariantId, earlierSeason);
+    }
+  }
+
+  return returningFrom;
+}
 
 export const getUserCollectionsForSeason = createServerFn({ method: "GET" })
   .validator(z.coerce.number().int().positive())
@@ -99,13 +177,25 @@ export const getUserCollectionsForSeason = createServerFn({ method: "GET" })
       return [];
     }
 
-    return prisma.userCollection.findMany({
-      where: { userId, seasonId },
+    const collections = await prisma.userCollection.findMany({
+      where: {
+        userId,
+        spriteVariant: { seasons: { some: { seasonId } } },
+      },
       select: {
         spriteVariantId: true,
         status: true,
+        seasonId: true,
       },
     });
+
+    return collections.map((collection) => ({
+      spriteVariantId: collection.spriteVariantId,
+      status: collection.status,
+      // Progress recorded in another season counts here because the same
+      // sprite variant has been unvaulted.
+      isCarriedOver: collection.seasonId !== seasonId,
+    }));
   });
 
 const advanceCollectionStatusSchema = z.object({
@@ -122,15 +212,17 @@ export const advanceSpriteVariantCollection = createServerFn({ method: "POST" })
       throw new Response("Authentication required", { status: 401 });
     }
 
-    const spriteVariant = await prisma.spriteVariant.findFirst({
+    const seasonSpriteVariant = await prisma.seasonSpriteVariant.findUnique({
       where: {
-        id: data.spriteVariantId,
-        seasonId: data.seasonId,
+        seasonId_spriteVariantId: {
+          seasonId: data.seasonId,
+          spriteVariantId: data.spriteVariantId,
+        },
       },
-      select: { id: true },
+      select: { spriteVariantId: true },
     });
 
-    if (!spriteVariant) {
+    if (!seasonSpriteVariant) {
       throw new Response("Sprite variant not found in this season", {
         status: 404,
       });
@@ -140,7 +232,7 @@ export const advanceSpriteVariantCollection = createServerFn({ method: "POST" })
       where: {
         userId_spriteVariantId: {
           userId,
-          spriteVariantId: spriteVariant.id,
+          spriteVariantId: seasonSpriteVariant.spriteVariantId,
         },
       },
       select: { id: true, status: true },
@@ -169,7 +261,7 @@ export const advanceSpriteVariantCollection = createServerFn({ method: "POST" })
       data: {
         userId,
         seasonId: data.seasonId,
-        spriteVariantId: spriteVariant.id,
+        spriteVariantId: seasonSpriteVariant.spriteVariantId,
         status: "EXTRACTED",
       },
     });
