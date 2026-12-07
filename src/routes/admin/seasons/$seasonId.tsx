@@ -297,6 +297,34 @@ const addReturningSprite = createServerFn({ method: "POST" })
     });
   });
 
+/**
+ * Takes a sprite out of the season, along with its sprite variants in the
+ * season. The sprite, its sprite variants and players' progress are kept, so
+ * it can be added back as a returning sprite.
+ */
+const removeSpriteFromSeason = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      seasonId: z.number().int().positive(),
+      spriteId: z.number().int().positive(),
+    }),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+
+    await prisma.$transaction([
+      prisma.seasonSpriteVariant.deleteMany({
+        where: {
+          seasonId: data.seasonId,
+          spriteVariant: { spriteId: data.spriteId },
+        },
+      }),
+      prisma.seasonSprite.deleteMany({
+        where: { seasonId: data.seasonId, spriteId: data.spriteId },
+      }),
+    ]);
+  });
+
 const addExistingVariant = createServerFn({ method: "POST" })
   .validator(
     z.object({
@@ -340,6 +368,8 @@ function RouteComponent() {
     variant: (typeof variants)[number];
     spriteVariant: (typeof spriteVariants)[number] | undefined;
   }>();
+  const [spriteToRemove, setSpriteToRemove] =
+    useState<(typeof sprites)[number]>();
 
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center p-8">
@@ -358,7 +388,13 @@ function RouteComponent() {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              {sprites.map(({ id, name, description }) => {
+              {sprites.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  No sprites in this season yet.
+                </p>
+              )}
+              {sprites.map((sprite) => {
+                const { id, name, description } = sprite;
                 return (
                   <Item key={id} variant="outline">
                     <ItemContent>
@@ -373,8 +409,12 @@ function RouteComponent() {
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
-                      <Button variant="outline" size="sm">
-                        Action
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => setSpriteToRemove(sprite)}
+                      >
+                        Remove
                       </Button>
                     </ItemActions>
                   </Item>
@@ -518,6 +558,32 @@ function RouteComponent() {
           });
         }}
       />
+      <RemoveSpriteDialog
+        sprite={spriteToRemove}
+        spriteVariantCount={
+          spriteToRemove
+            ? spriteVariants.filter(
+                ({ sprite }) => sprite.id === spriteToRemove.id,
+              ).length
+            : 0
+        }
+        onOpenChange={(isOpen) => {
+          if (!isOpen) {
+            setSpriteToRemove(undefined);
+          }
+        }}
+        onRemove={async (sprite) => {
+          await removeSpriteFromSeason({
+            data: { seasonId: Number(seasonId), spriteId: sprite.id },
+          });
+          await router.invalidate();
+          setSpriteToRemove(undefined);
+          toast.add({
+            title: "Sprite removed",
+            description: `${sprite.name} is no longer in this season. You can add it back as a returning sprite.`,
+          });
+        }}
+      />
       {selectedSpriteVariant && (
         <ManageSpriteVariantDialog
           key={`${selectedSpriteVariant.sprite.id}-${selectedSpriteVariant.variant.id}-${selectedSpriteVariant.spriteVariant?.id ?? "new"}`}
@@ -555,6 +621,70 @@ function formatSeasons(
       ({ chapterNumber, seasonNumber }) => `C${chapterNumber}S${seasonNumber}`,
     )
     .join(", ");
+}
+
+function RemoveSpriteDialog({
+  sprite,
+  spriteVariantCount,
+  onOpenChange,
+  onRemove,
+}: {
+  sprite: { id: number; name: string } | undefined;
+  spriteVariantCount: number;
+  onOpenChange: (open: boolean) => void;
+  onRemove: (sprite: { id: number; name: string }) => Promise<void>;
+}) {
+  const [isRemoving, setIsRemoving] = useState(false);
+
+  return (
+    <Dialog open={sprite !== undefined} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Remove {sprite?.name} from this season?</DialogTitle>
+          <DialogDescription>
+            {spriteVariantCount > 0
+              ? `Its ${spriteVariantCount} sprite variant${spriteVariantCount === 1 ? "" : "s"} will be removed from this season too. `
+              : ""}
+            The sprite itself, its images and players' progress are kept, so you
+            can add it back as a returning sprite.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button
+            variant="outline"
+            disabled={isRemoving}
+            onClick={() => onOpenChange(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            disabled={isRemoving || !sprite}
+            onClick={async () => {
+              if (!sprite) {
+                return;
+              }
+
+              setIsRemoving(true);
+              try {
+                await onRemove(sprite);
+              } catch (error) {
+                console.error(`Failed to remove ${sprite.name}:`, error);
+                toast.add({
+                  title: `Couldn't remove ${sprite.name}`,
+                  description: "Please try again.",
+                });
+              } finally {
+                setIsRemoving(false);
+              }
+            }}
+          >
+            {isRemoving ? "Removing…" : "Remove sprite"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 function AddFromEarlierSeasonDialog({
