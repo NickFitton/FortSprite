@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import * as z from "zod";
+import { SeasonSpriteList } from "#/components/SeasonSpriteList";
 import { SpriteVariantTable } from "#/components/SpriteVariantTable";
 import { Button } from "#/components/ui/button";
 import {
@@ -341,6 +342,37 @@ const addExistingVariant = createServerFn({ method: "POST" })
     });
   });
 
+const reorderSeasonSprites = createServerFn({ method: "POST" })
+  .validator(
+    z.object({
+      seasonId: z.number().int().positive(),
+      spriteIds: z.array(z.number().int().positive()),
+    }),
+  )
+  .handler(async ({ data: { seasonId, spriteIds } }) => {
+    await requireAdmin();
+    await prisma.$transaction(async (tx) => {
+      const members = await tx.seasonSprite.findMany({
+        where: { seasonId },
+        select: { spriteId: true },
+      });
+      const ids = new Set(spriteIds);
+      if (
+        ids.size !== spriteIds.length ||
+        members.length !== ids.size ||
+        members.some(({ spriteId }) => !ids.has(spriteId))
+      ) {
+        throw new Error("The season's sprites changed. Refresh and try again.");
+      }
+      for (const [order, spriteId] of spriteIds.entries()) {
+        await tx.seasonSprite.update({
+          where: { seasonId_spriteId: { seasonId, spriteId } },
+          data: { order },
+        });
+      }
+    });
+  });
+
 export const Route = createFileRoute("/admin/seasons/$seasonId")({
   component: RouteComponent,
   loader: ({ params }) => getSeasonSpriteVariables({ data: params.seasonId }),
@@ -373,7 +405,7 @@ function RouteComponent() {
 
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center p-8">
-      <Tabs defaultValue="sprites" className="w-[800px]">
+      <Tabs defaultValue="sprites" className="w-full max-w-[800px]">
         <TabsList>
           <TabsTrigger value="sprites">Sprites</TabsTrigger>
           <TabsTrigger value="variants">Variants</TabsTrigger>
@@ -388,38 +420,16 @@ function RouteComponent() {
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-              {sprites.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  No sprites in this season yet.
-                </p>
-              )}
-              {sprites.map((sprite) => {
-                const { id, name, description } = sprite;
-                return (
-                  <Item key={id} variant="outline">
-                    <ItemContent>
-                      <ItemTitle>{name}</ItemTitle>
-                      <ItemDescription>
-                        {description.split("\n").map((line) => (
-                          <>
-                            <span key={`${id}-${line}`}>{line}</span>
-                            <br key={`${id}-${line}-br`} />
-                          </>
-                        ))}
-                      </ItemDescription>
-                    </ItemContent>
-                    <ItemActions>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => setSpriteToRemove(sprite)}
-                      >
-                        Remove
-                      </Button>
-                    </ItemActions>
-                  </Item>
-                );
-              })}
+              <SeasonSpriteList
+                sprites={sprites}
+                onRemove={setSpriteToRemove}
+                onReorder={async (spriteIds) => {
+                  await reorderSeasonSprites({
+                    data: { seasonId: Number(seasonId), spriteIds },
+                  });
+                  await router.invalidate();
+                }}
+              />
             </CardContent>
             <CardFooter className="gap-2">
               <Button onClick={() => setOpen("createSprite")}>Create</Button>
