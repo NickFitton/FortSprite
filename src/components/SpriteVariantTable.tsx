@@ -5,7 +5,6 @@ import { Skeleton } from "#/components/ui/skeleton";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -74,7 +73,57 @@ export function SpriteVariantTable<
   TSprite extends Sprite,
   TVariant extends Variant,
   TSpriteVariant extends SpriteVariant,
+>(props: SpriteVariantTableProps<TSprite, TVariant, TSpriteVariant>) {
+  const { sprites, variants, spriteVariants } = props;
+  const returningIds = new Set(
+    spriteVariants
+      .filter((item) => item.returningFrom)
+      .map((item) => item.sprite.id),
+  );
+
+  if (!returningIds.size) {
+    return <SpriteTable {...props} />;
+  }
+
+  function renderGroup(title: string, returning: boolean) {
+    const rows = sprites.filter(
+      (sprite) => returningIds.has(sprite.id) === returning,
+    );
+    if (!rows.length) return null;
+
+    const items = spriteVariants.filter(
+      (item) => returningIds.has(item.sprite.id) === returning,
+    );
+    const variantIds = new Set(items.map((item) => item.variant.id));
+
+    return (
+      <section>
+        <h2 className="px-4 text-lg font-semibold lg:px-0">{title}</h2>
+        <SpriteTable
+          {...props}
+          label={title}
+          sprites={rows}
+          variants={variants.filter((variant) => variantIds.has(variant.id))}
+          spriteVariants={items}
+        />
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {renderGroup("New sprites", false)}
+      {renderGroup("Returning sprites", true)}
+    </div>
+  );
+}
+
+function SpriteTable<
+  TSprite extends Sprite,
+  TVariant extends Variant,
+  TSpriteVariant extends SpriteVariant,
 >({
+  label,
   sprites,
   variants,
   spriteVariants,
@@ -82,7 +131,9 @@ export function SpriteVariantTable<
   hideReleasedStatus = false,
   hideMissingSpriteVariantDetails = false,
   onClick,
-}: SpriteVariantTableProps<TSprite, TVariant, TSpriteVariant>) {
+}: SpriteVariantTableProps<TSprite, TVariant, TSpriteVariant> & {
+  label?: string;
+}) {
   const byVariantBySprite = useMemo(() => {
     return spriteVariants.reduce((bySprite, spriteVariant) => {
       const byVariant =
@@ -104,7 +155,7 @@ export function SpriteVariantTable<
 
   return (
     <div className="sprite-variant-table">
-      <Table className="w-fit">
+      <Table aria-label={label} className="w-fit">
         <TableHeader>
           <TableRow>
             <TableHead className="w-[100px]">Sprite</TableHead>
