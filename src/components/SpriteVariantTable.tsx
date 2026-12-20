@@ -31,11 +31,18 @@ type SpriteVariant = {
   variant: Pick<Variant, "id">;
   /** The most recent earlier season this sprite variant was unvaulted from. */
   returningFrom?: {
+    id: number;
     name: string;
     chapterNumber: number;
     seasonNumber: number;
   } | null;
 };
+
+type ReturningSeason = NonNullable<SpriteVariant["returningFrom"]>;
+
+function newestFirst(a: ReturningSeason, b: ReturningSeason) {
+  return b.chapterNumber - a.chapterNumber || b.seasonNumber - a.seasonNumber;
+}
 
 type UserCollection = {
   spriteVariantId: number;
@@ -75,29 +82,38 @@ export function SpriteVariantTable<
   TSpriteVariant extends SpriteVariant,
 >(props: SpriteVariantTableProps<TSprite, TVariant, TSpriteVariant>) {
   const { sprites, variants, spriteVariants } = props;
-  const returningIds = new Set(
-    spriteVariants
-      .filter((item) => item.returningFrom)
-      .map((item) => item.sprite.id),
-  );
+  // Keep a sprite's row together even when its variants last appeared in different seasons.
+  const latestSeason = new Map<number, ReturningSeason>();
+  for (const { sprite, returningFrom } of spriteVariants) {
+    if (!returningFrom) continue;
+    const previous = latestSeason.get(sprite.id);
+    if (!previous || newestFirst(returningFrom, previous) < 0) {
+      latestSeason.set(sprite.id, returningFrom);
+    }
+  }
 
-  if (!returningIds.size) {
+  if (!latestSeason.size) {
     return <SpriteTable {...props} />;
   }
 
-  function renderGroup(title: string, returning: boolean) {
+  const seasons = new Map<number, ReturningSeason>();
+  for (const season of latestSeason.values()) {
+    seasons.set(season.id, season);
+  }
+
+  function renderGroup(title: string, seasonId?: number) {
     const rows = sprites.filter(
-      (sprite) => returningIds.has(sprite.id) === returning,
+      (sprite) => latestSeason.get(sprite.id)?.id === seasonId,
     );
     if (!rows.length) return null;
 
     const items = spriteVariants.filter(
-      (item) => returningIds.has(item.sprite.id) === returning,
+      (item) => latestSeason.get(item.sprite.id)?.id === seasonId,
     );
     const variantIds = new Set(items.map((item) => item.variant.id));
 
     return (
-      <section>
+      <section key={seasonId ?? "new"}>
         <h2 className="px-4 text-lg font-semibold lg:px-0">{title}</h2>
         <SpriteTable
           {...props}
@@ -112,8 +128,15 @@ export function SpriteVariantTable<
 
   return (
     <div className="space-y-8">
-      {renderGroup("New sprites", false)}
-      {renderGroup("Returning sprites", true)}
+      {renderGroup("New sprites")}
+      {Array.from(seasons.values())
+        .sort(newestFirst)
+        .map((season) =>
+          renderGroup(
+            `Returning from Chapter ${season.chapterNumber}, Season ${season.seasonNumber} · ${season.name}`,
+            season.id,
+          ),
+        )}
     </div>
   );
 }
