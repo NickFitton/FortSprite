@@ -5,7 +5,6 @@ import { Skeleton } from "#/components/ui/skeleton";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -32,11 +31,18 @@ type SpriteVariant = {
   variant: Pick<Variant, "id">;
   /** The most recent earlier season this sprite variant was unvaulted from. */
   returningFrom?: {
+    id: number;
     name: string;
     chapterNumber: number;
     seasonNumber: number;
   } | null;
 };
+
+type ReturningSeason = NonNullable<SpriteVariant["returningFrom"]>;
+
+function newestFirst(a: ReturningSeason, b: ReturningSeason) {
+  return b.chapterNumber - a.chapterNumber || b.seasonNumber - a.seasonNumber;
+}
 
 type UserCollection = {
   spriteVariantId: number;
@@ -74,7 +80,73 @@ export function SpriteVariantTable<
   TSprite extends Sprite,
   TVariant extends Variant,
   TSpriteVariant extends SpriteVariant,
+>(props: SpriteVariantTableProps<TSprite, TVariant, TSpriteVariant>) {
+  const { sprites, variants, spriteVariants } = props;
+  // Keep a sprite's row together even when its variants last appeared in different seasons.
+  const latestSeason = new Map<number, ReturningSeason>();
+  for (const { sprite, returningFrom } of spriteVariants) {
+    if (!returningFrom) continue;
+    const previous = latestSeason.get(sprite.id);
+    if (!previous || newestFirst(returningFrom, previous) < 0) {
+      latestSeason.set(sprite.id, returningFrom);
+    }
+  }
+
+  if (!latestSeason.size) {
+    return <SpriteTable {...props} />;
+  }
+
+  const seasons = new Map<number, ReturningSeason>();
+  for (const season of latestSeason.values()) {
+    seasons.set(season.id, season);
+  }
+
+  function renderGroup(title: string, seasonId?: number) {
+    const rows = sprites.filter(
+      (sprite) => latestSeason.get(sprite.id)?.id === seasonId,
+    );
+    if (!rows.length) return null;
+
+    const items = spriteVariants.filter(
+      (item) => latestSeason.get(item.sprite.id)?.id === seasonId,
+    );
+    const variantIds = new Set(items.map((item) => item.variant.id));
+
+    return (
+      <section key={seasonId ?? "new"}>
+        <h2 className="px-4 text-lg font-semibold lg:px-0">{title}</h2>
+        <SpriteTable
+          {...props}
+          label={title}
+          sprites={rows}
+          variants={variants.filter((variant) => variantIds.has(variant.id))}
+          spriteVariants={items}
+        />
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      {renderGroup("New sprites")}
+      {Array.from(seasons.values())
+        .sort(newestFirst)
+        .map((season) =>
+          renderGroup(
+            `Returning from Chapter ${season.chapterNumber}, Season ${season.seasonNumber} · ${season.name}`,
+            season.id,
+          ),
+        )}
+    </div>
+  );
+}
+
+function SpriteTable<
+  TSprite extends Sprite,
+  TVariant extends Variant,
+  TSpriteVariant extends SpriteVariant,
 >({
+  label,
   sprites,
   variants,
   spriteVariants,
@@ -82,7 +154,9 @@ export function SpriteVariantTable<
   hideReleasedStatus = false,
   hideMissingSpriteVariantDetails = false,
   onClick,
-}: SpriteVariantTableProps<TSprite, TVariant, TSpriteVariant>) {
+}: SpriteVariantTableProps<TSprite, TVariant, TSpriteVariant> & {
+  label?: string;
+}) {
   const byVariantBySprite = useMemo(() => {
     return spriteVariants.reduce((bySprite, spriteVariant) => {
       const byVariant =
@@ -104,7 +178,7 @@ export function SpriteVariantTable<
 
   return (
     <div className="sprite-variant-table">
-      <Table className="w-fit">
+      <Table aria-label={label} className="w-fit">
         <TableHeader>
           <TableRow>
             <TableHead className="w-[100px]">Sprite</TableHead>
