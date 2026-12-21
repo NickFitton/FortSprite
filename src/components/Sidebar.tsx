@@ -2,6 +2,7 @@ import { useUser } from "@clerk/tanstack-react-start";
 import { ClientOnly, Link, useMatchRoute } from "@tanstack/react-router";
 import {
   CalendarDaysIcon,
+  CompassIcon,
   FolderCogIcon,
   HomeIcon,
   LeafIcon,
@@ -22,7 +23,10 @@ import {
   SidebarTrigger,
 } from "./ui/sidebar.tsx";
 
-const navigation = [{ title: "Home", to: "/", icon: HomeIcon }] as const;
+const navigation = [
+  { title: "Home", to: "/", icon: HomeIcon },
+  { title: "Dispatches", to: "/dispatches", icon: CompassIcon },
+] as const;
 
 const adminNavigation = {
   title: "Admin",

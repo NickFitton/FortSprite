@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as DispatchesRouteImport } from './routes/dispatches'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SeasonsRouteImport } from './routes/seasons'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -26,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispatchesRoute = DispatchesRouteImport.update({
+  id: '/dispatches',
+  path: '/dispatches',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -62,6 +68,7 @@ const AdminSeasonsSeasonIdRoute = AdminSeasonsSeasonIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/dispatches': typeof DispatchesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/seasons': typeof SeasonsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/dispatches': typeof DispatchesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/seasons': typeof SeasonsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/dispatches': typeof DispatchesRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/seasons': typeof SeasonsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/dispatches'
     | '/robots.txt'
     | '/seasons'
     | '/sitemap.xml'
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/dispatches'
     | '/robots.txt'
     | '/seasons'
     | '/sitemap.xml'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/dispatches'
     | '/robots.txt'
     | '/seasons'
     | '/sitemap.xml'
@@ -126,6 +138,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  DispatchesRoute: typeof DispatchesRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SeasonsRoute: typeof SeasonsRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -145,6 +158,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispatches': {
+      id: '/dispatches'
+      path: '/dispatches'
+      fullPath: '/dispatches'
+      preLoaderRoute: typeof DispatchesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -218,6 +238,7 @@ const SeasonsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  DispatchesRoute: DispatchesRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SeasonsRoute: SeasonsRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
